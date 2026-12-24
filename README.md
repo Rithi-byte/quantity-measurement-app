@@ -27,3 +27,4 @@ A Java application that compares, converts and calculates quantities in differen
 | UC6 | Add two lengths | `feature/uc6_addition_of_two_length_units` |
 | UC7 | Choose the unit of the sum | `feature/uc7_addition_with_target_unit_specification` |
 | UC8 | Move LengthUnit to its own file | `feature/uc8_refactoring_unit_enum_to_standalone` |
+| UC9 | Kilograms, grams and pounds | `feature/uc9_weight_measurement` |
