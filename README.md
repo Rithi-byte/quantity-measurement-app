@@ -24,3 +24,4 @@ A Java application that compares, converts and calculates quantities in differen
 | UC3 | One class for every length unit | `feature/uc3_generic_quantity_class` |
 | UC4 | Yards and centimeters | `feature/uc4_extended_unit_support` |
 | UC5 | Convert a length to another unit | `feature/uc5_unit_to_unit_conversion` |
+| UC6 | Add two lengths | `feature/uc6_addition_of_two_length_units` |
