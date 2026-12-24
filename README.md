@@ -1,3 +1,22 @@
 # Quantity Measurement App
 
 A Java application that compares, converts and calculates quantities in different units.
+
+| Measurement | Units |
+| --- | --- |
+| Length | FEET, INCHES, YARDS, CENTIMETERS |
+| Weight | KILOGRAM, GRAM, POUND |
+| Volume | LITRE, MILLILITRE, GALLON |
+| Temperature | CELSIUS, FAHRENHEIT, KELVIN (compare and convert only) |
+
+## Branches
+
+- `main` has this README
+- `develop` has the complete application
+- each use case has its own feature branch, listed below
+
+## Use cases
+
+| Use case | What it adds | Branch |
+| --- | --- | --- |
+| UC1 | Compare two lengths in feet | `feature/uc1_feet_measurement_equality` |
