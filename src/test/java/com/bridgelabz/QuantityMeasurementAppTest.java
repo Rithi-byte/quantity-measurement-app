@@ -51,4 +51,15 @@ class QuantityMeasurementAppTest {
         assertEquals(twoKilograms,
                 QuantityMeasurementApp.demonstrateAddition(kilogram, grams, WeightUnit.GRAM));
     }
+
+    @Test
+    void testDemonstrateSubtractionAndDivision() {
+        Quantity<LengthUnit> tenFeet = new Quantity<>(10.0, LengthUnit.FEET);
+        Quantity<LengthUnit> sixInches = new Quantity<>(6.0, LengthUnit.INCHES);
+        assertEquals(new Quantity<>(9.5, LengthUnit.FEET),
+                QuantityMeasurementApp.demonstrateSubtraction(tenFeet, sixInches));
+        assertEquals(new Quantity<>(114.0, LengthUnit.INCHES),
+                QuantityMeasurementApp.demonstrateSubtraction(tenFeet, sixInches, LengthUnit.INCHES));
+        assertEquals(20.0, QuantityMeasurementApp.demonstrateDivision(tenFeet, sixInches), 1e-9);
+    }
 }
