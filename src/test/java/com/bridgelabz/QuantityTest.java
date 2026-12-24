@@ -94,7 +94,7 @@ class QuantityTest {
         assertEquals(minute, seconds);
         assertEquals(60.0, minute.convertTo(TimeUnit.SECOND).getValue());
         assertEquals(2.0, minute.add(seconds).getValue());
-        assertTrue(QuantityMeasurementApp.demonstrateEquality(minute, seconds));
+        assertEquals("TimeUnit", TimeUnit.MINUTE.getMeasurementType());
     }
 
     @Test

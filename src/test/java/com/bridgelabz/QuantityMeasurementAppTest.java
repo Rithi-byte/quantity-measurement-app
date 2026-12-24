@@ -1,65 +1,70 @@
 package com.bridgelabz;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.bridgelabz.QuantityDTO.LengthUnit;
+import com.bridgelabz.QuantityDTO.WeightUnit;
 import org.junit.jupiter.api.Test;
 
+// Checks all the layers together, from the controller down to the repository.
 class QuantityMeasurementAppTest {
 
+    private final QuantityMeasurementApp app = QuantityMeasurementApp.getInstance();
+    private final QuantityMeasurementController controller = app.getController();
+
+    private final QuantityDTO tenFeet = new QuantityDTO(10.0, LengthUnit.FEET);
+    private final QuantityDTO sixInches = new QuantityDTO(6.0, LengthUnit.INCHES);
+
     @Test
-    void testDemonstrateLengthEquality_EqualLengths() {
-        assertTrue(QuantityMeasurementApp.demonstrateEquality(
-                new Quantity<>(1.0, LengthUnit.FEET), new Quantity<>(12.0, LengthUnit.INCHES)));
+    void testApp_IsSingleton() {
+        assertSame(app, QuantityMeasurementApp.getInstance());
     }
 
     @Test
-    void testDemonstrateLengthEquality_DifferentLengths() {
-        assertFalse(QuantityMeasurementApp.demonstrateEquality(
-                new Quantity<>(1.0, LengthUnit.FEET), new Quantity<>(1.0, LengthUnit.INCHES)));
+    void testController_Comparison() {
+        assertTrue(controller.performComparison(tenFeet, new QuantityDTO(120.0, LengthUnit.INCHES)));
     }
 
     @Test
-    void testDemonstrateLengthConversion() {
-        assertEquals(new Quantity<>(12.0, LengthUnit.INCHES), QuantityMeasurementApp.demonstrateConversion(
-                new Quantity<>(1.0, LengthUnit.FEET), LengthUnit.INCHES));
+    void testController_Conversion() {
+        assertEquals(120.0, controller.performConversion(tenFeet, sixInches).getValue(), 1e-6);
     }
 
     @Test
-    void testDemonstrateLengthAddition() {
-        assertEquals(new Quantity<>(2.0, LengthUnit.FEET), QuantityMeasurementApp.demonstrateAddition(
-                new Quantity<>(1.0, LengthUnit.FEET), new Quantity<>(12.0, LengthUnit.INCHES)));
+    void testController_Addition() {
+        assertEquals(10.5, controller.performAddition(tenFeet, sixInches).getValue());
+        assertEquals(126.0, controller.performAddition(tenFeet, sixInches, "INCHES").getValue());
     }
 
     @Test
-    void testDemonstrateLengthAddition_WithTargetUnit() {
-        assertEquals(new Quantity<>(24.0, LengthUnit.INCHES), QuantityMeasurementApp.demonstrateAddition(
-                new Quantity<>(1.0, LengthUnit.FEET),
-                new Quantity<>(12.0, LengthUnit.INCHES),
-                LengthUnit.INCHES));
+    void testController_Subtraction() {
+        assertEquals(9.5, controller.performSubtraction(tenFeet, sixInches).getValue());
+        assertEquals(114.0, controller.performSubtraction(tenFeet, sixInches, "INCHES").getValue());
     }
 
     @Test
-    void testDemonstrateWeightOperations() {
-        Quantity<WeightUnit> kilogram = new Quantity<>(1.0, WeightUnit.KILOGRAM);
-        Quantity<WeightUnit> grams = new Quantity<>(1000.0, WeightUnit.GRAM);
-        Quantity<WeightUnit> twoKilograms = new Quantity<>(2.0, WeightUnit.KILOGRAM);
-        assertTrue(QuantityMeasurementApp.demonstrateEquality(kilogram, grams));
-        assertEquals(grams, QuantityMeasurementApp.demonstrateConversion(kilogram, WeightUnit.GRAM));
-        assertEquals(twoKilograms, QuantityMeasurementApp.demonstrateAddition(kilogram, grams));
-        assertEquals(twoKilograms,
-                QuantityMeasurementApp.demonstrateAddition(kilogram, grams, WeightUnit.GRAM));
+    void testController_Division() {
+        assertEquals(20.0, controller.performDivision(tenFeet, sixInches), 1e-9);
     }
 
     @Test
-    void testDemonstrateSubtractionAndDivision() {
-        Quantity<LengthUnit> tenFeet = new Quantity<>(10.0, LengthUnit.FEET);
-        Quantity<LengthUnit> sixInches = new Quantity<>(6.0, LengthUnit.INCHES);
-        assertEquals(new Quantity<>(9.5, LengthUnit.FEET),
-                QuantityMeasurementApp.demonstrateSubtraction(tenFeet, sixInches));
-        assertEquals(new Quantity<>(114.0, LengthUnit.INCHES),
-                QuantityMeasurementApp.demonstrateSubtraction(tenFeet, sixInches, LengthUnit.INCHES));
-        assertEquals(20.0, QuantityMeasurementApp.demonstrateDivision(tenFeet, sixInches), 1e-9);
+    void testController_ErrorReachesCaller() {
+        assertThrows(QuantityMeasurementException.class,
+                () -> controller.performAddition(tenFeet, new QuantityDTO(1.0, WeightUnit.KILOGRAM)));
+    }
+
+    @Test
+    void testOperations_AreSaved() {
+        int before = app.getRepository().getAllMeasurements().size();
+        controller.performAddition(tenFeet, sixInches);
+        assertEquals(before + 1, app.getRepository().getAllMeasurements().size());
+    }
+
+    @Test
+    void testMain_RunsWithoutError() {
+        QuantityMeasurementApp.main(new String[0]);
     }
 }
