@@ -150,6 +150,11 @@ class QuantityMeasurementControllerTest {
     }
 
     @Test
+    void testValueNotFinite_Returns400() throws Exception {
+        assertRejected(BODY.replace("1.0", "\"NaN\""), "Value must be a finite number");
+    }
+
+    @Test
     void testBrokenJson_Returns400() throws Exception {
         send("/add", "{ not json").andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("The request body is missing or is not valid JSON"));

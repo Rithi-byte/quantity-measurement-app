@@ -19,9 +19,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.support.TransactionTemplate;
 
-// Starts the whole application on a free port and sends real requests to it.
+// Starts the whole application on a free port, with H2 in place of MySQL, and sends real requests to it.
+@ActiveProfiles("h2")
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 class QuantityMeasurementApplicationTests {
 
