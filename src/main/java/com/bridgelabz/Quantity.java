@@ -2,9 +2,32 @@ package com.bridgelabz;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.function.DoubleBinaryOperator;
 
 // One class for every kind of measurement. U is the unit type, such as LengthUnit or WeightUnit.
 public class Quantity<U extends IMeasurable> {
+
+    // Each operation carries its own calculation as a lambda. The numbers are already in the base unit.
+    enum ArithmeticOperation {
+        ADD((a, b) -> a + b),
+        SUBTRACT((a, b) -> a - b),
+        DIVIDE((a, b) -> {
+            if (b == 0.0) {
+                throw new ArithmeticException("Divide by zero");
+            }
+            return a / b;
+        });
+
+        private final DoubleBinaryOperator operator;
+
+        ArithmeticOperation(DoubleBinaryOperator operator) {
+            this.operator = operator;
+        }
+
+        double compute(double first, double second) {
+            return operator.applyAsDouble(first, second);
+        }
+    }
 
     private final double value;
     private final U unit;
@@ -68,7 +91,7 @@ public class Quantity<U extends IMeasurable> {
      * @throws IllegalArgumentException if the other quantity is null
      */
     public Quantity<U> add(Quantity<U> other) {
-        return addInUnit(other, unit);
+        return add(other, unit);
     }
 
     /**
@@ -78,22 +101,7 @@ public class Quantity<U extends IMeasurable> {
      * @throws IllegalArgumentException if the other quantity or the target unit is null
      */
     public Quantity<U> add(Quantity<U> other, U target) {
-        return addInUnit(other, target);
-    }
-
-    // both add methods share this code
-    private Quantity<U> addInUnit(Quantity<U> other, U target) {
-        if (other == null) {
-            throw new IllegalArgumentException("Quantity cannot be null");
-        }
-        if (unit.getClass() != other.unit.getClass()) {
-            throw new IllegalArgumentException("Quantities must be of the same measurement type");
-        }
-        if (target == null) {
-            throw new IllegalArgumentException("Target unit cannot be null");
-        }
-        double baseSum = toBaseUnit() + other.toBaseUnit();
-        return new Quantity<>(roundToTwoDecimals(target.convertFromBaseUnit(baseSum)), target);
+        return calculate(other, target, ArithmeticOperation.ADD);
     }
 
     /**
@@ -113,17 +121,7 @@ public class Quantity<U extends IMeasurable> {
      * @throws IllegalArgumentException if an argument is null or of a different measurement type
      */
     public Quantity<U> subtract(Quantity<U> other, U target) {
-        if (other == null) {
-            throw new IllegalArgumentException("Quantity cannot be null");
-        }
-        if (unit.getClass() != other.unit.getClass()) {
-            throw new IllegalArgumentException("Quantities must be of the same measurement type");
-        }
-        if (target == null) {
-            throw new IllegalArgumentException("Target unit cannot be null");
-        }
-        double baseDifference = toBaseUnit() - other.toBaseUnit();
-        return new Quantity<>(roundToTwoDecimals(target.convertFromBaseUnit(baseDifference)), target);
+        return calculate(other, target, ArithmeticOperation.SUBTRACT);
     }
 
     /**
@@ -134,17 +132,33 @@ public class Quantity<U extends IMeasurable> {
      * @throws ArithmeticException      if the other quantity is zero
      */
     public double divide(Quantity<U> other) {
+        validateArithmeticOperands(other, null, false);
+        return performBaseArithmetic(other, ArithmeticOperation.DIVIDE);
+    }
+
+    // add and subtract differ only in the operation
+    private Quantity<U> calculate(Quantity<U> other, U target, ArithmeticOperation operation) {
+        validateArithmeticOperands(other, target, true);
+        double baseResult = performBaseArithmetic(other, operation);
+        return new Quantity<>(roundToTwoDecimals(target.convertFromBaseUnit(baseResult)), target);
+    }
+
+    // The one place where inputs are checked. Values are already known to be finite from the constructor.
+    private void validateArithmeticOperands(Quantity<U> other, U target, boolean targetRequired) {
         if (other == null) {
             throw new IllegalArgumentException("Quantity cannot be null");
         }
         if (unit.getClass() != other.unit.getClass()) {
             throw new IllegalArgumentException("Quantities must be of the same measurement type");
         }
-        double divisor = other.toBaseUnit();
-        if (divisor == 0.0) {
-            throw new ArithmeticException("Divide by zero");
+        if (targetRequired && target == null) {
+            throw new IllegalArgumentException("Target unit cannot be null");
         }
-        return toBaseUnit() / divisor;
+    }
+
+    // converts both quantities to the base unit and runs the operation
+    private double performBaseArithmetic(Quantity<U> other, ArithmeticOperation operation) {
+        return operation.compute(toBaseUnit(), other.toBaseUnit());
     }
 
     private static double roundToTwoDecimals(double number) {
