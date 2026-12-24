@@ -1,11 +1,14 @@
-package com.bridgelabz;
+package com.app.quantitymeasurement.repository;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.bridgelabz.QuantityDTO.LengthUnit;
+import com.app.quantitymeasurement.entity.QuantityDTO.LengthUnit;
+import com.app.quantitymeasurement.entity.QuantityDTO;
+import com.app.quantitymeasurement.entity.QuantityMeasurementEntity;
+import com.app.quantitymeasurement.exception.QuantityMeasurementException;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -69,5 +72,21 @@ class QuantityMeasurementCacheRepositoryTest {
     @Test
     void testSingleton() {
         assertSame(QuantityMeasurementCacheRepository.getInstance(), QuantityMeasurementCacheRepository.getInstance());
+    }
+
+    @Test
+    void testQueriesAndDeleteAll() {
+        QuantityMeasurementCacheRepository repository = new QuantityMeasurementCacheRepository(file);
+        repository.save(new QuantityMeasurementEntity(foot, inches, "COMPARE", true));
+        repository.save(new QuantityMeasurementEntity(foot, inches, "DIVIDE", 1.0));
+        repository.save(new QuantityMeasurementEntity(null, inches, "DIVIDE", "failed"));
+        assertEquals(2, repository.getMeasurementsByOperation("DIVIDE").size());
+        assertEquals(2, repository.getMeasurementsByType("LengthUnit").size());
+        assertEquals(3, repository.getTotalCount());
+        assertEquals("no connection pool", repository.getPoolStatistics());
+
+        repository.deleteAll();
+        assertEquals(0, repository.getTotalCount());
+        assertEquals(0, new QuantityMeasurementCacheRepository(file).getTotalCount());
     }
 }

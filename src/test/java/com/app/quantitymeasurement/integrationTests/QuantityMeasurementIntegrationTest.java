@@ -1,22 +1,34 @@
-package com.bridgelabz;
+package com.app.quantitymeasurement.integrationTests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.bridgelabz.QuantityDTO.LengthUnit;
-import com.bridgelabz.QuantityDTO.WeightUnit;
+import com.app.quantitymeasurement.QuantityMeasurementApp;
+import com.app.quantitymeasurement.controller.QuantityMeasurementController;
+import com.app.quantitymeasurement.entity.QuantityDTO.LengthUnit;
+import com.app.quantitymeasurement.entity.QuantityDTO.WeightUnit;
+import com.app.quantitymeasurement.entity.QuantityDTO;
+import com.app.quantitymeasurement.entity.QuantityMeasurementEntity;
+import com.app.quantitymeasurement.exception.QuantityMeasurementException;
+import java.util.List;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-// Checks all the layers together, from the controller down to the repository.
-class QuantityMeasurementAppTest {
+// Checks all the layers together, from the controller down to the database.
+class QuantityMeasurementIntegrationTest {
 
     private final QuantityMeasurementApp app = QuantityMeasurementApp.getInstance();
     private final QuantityMeasurementController controller = app.getController();
 
     private final QuantityDTO tenFeet = new QuantityDTO(10.0, LengthUnit.FEET);
     private final QuantityDTO sixInches = new QuantityDTO(6.0, LengthUnit.INCHES);
+
+    @AfterEach
+    void closeApp() {
+        app.closeResources();
+    }
 
     @Test
     void testApp_IsSingleton() {
@@ -57,10 +69,22 @@ class QuantityMeasurementAppTest {
     }
 
     @Test
-    void testOperations_AreSaved() {
-        int before = app.getRepository().getAllMeasurements().size();
+    void testOperations_AreSavedInDatabase() {
         controller.performAddition(tenFeet, sixInches);
-        assertEquals(before + 1, app.getRepository().getAllMeasurements().size());
+        assertThrows(QuantityMeasurementException.class,
+                () -> controller.performAddition(tenFeet, new QuantityDTO(1.0, WeightUnit.KILOGRAM)));
+
+        List<QuantityMeasurementEntity> saved = app.getRepository().getMeasurementsByOperation("ADD");
+        assertEquals(2, saved.size());
+        assertEquals(10.5, saved.get(0).getResultValue());
+        assertTrue(saved.get(1).isError());
+    }
+
+    @Test
+    void testDeleteAllMeasurements() {
+        controller.performAddition(tenFeet, sixInches);
+        app.deleteAllMeasurements();
+        assertEquals(0, app.getRepository().getTotalCount());
     }
 
     @Test

@@ -1,4 +1,4 @@
-package com.bridgelabz;
+package com.app.quantitymeasurement.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -6,41 +6,40 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
-import com.bridgelabz.QuantityDTO.LengthUnit;
-import com.bridgelabz.QuantityDTO.TemperatureUnit;
-import com.bridgelabz.QuantityDTO.VolumeUnit;
-import com.bridgelabz.QuantityDTO.WeightUnit;
-import java.util.ArrayList;
+import com.app.quantitymeasurement.entity.QuantityDTO.LengthUnit;
+import com.app.quantitymeasurement.entity.QuantityDTO.TemperatureUnit;
+import com.app.quantitymeasurement.entity.QuantityDTO.VolumeUnit;
+import com.app.quantitymeasurement.entity.QuantityDTO.WeightUnit;
+import com.app.quantitymeasurement.entity.QuantityDTO;
+import com.app.quantitymeasurement.entity.QuantityMeasurementEntity;
+import com.app.quantitymeasurement.exception.QuantityMeasurementException;
+import com.app.quantitymeasurement.repository.IQuantityMeasurementRepository;
+import com.app.quantitymeasurement.unit.IMeasurable;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
+import org.mockito.ArgumentCaptor;
 
 class QuantityMeasurementServiceTest {
-
-    // keeps the saved records in a plain list, so no file is needed
-    private static class ListRepository implements IQuantityMeasurementRepository {
-
-        private final List<QuantityMeasurementEntity> saved = new ArrayList<>();
-
-        @Override
-        public void save(QuantityMeasurementEntity entity) {
-            saved.add(entity);
-        }
-
-        @Override
-        public List<QuantityMeasurementEntity> getAllMeasurements() {
-            return saved;
-        }
-    }
 
     private final QuantityDTO oneFoot = new QuantityDTO(1.0, LengthUnit.FEET);
     private final QuantityDTO twelveInches = new QuantityDTO(12.0, LengthUnit.INCHES);
     private final QuantityDTO oneKilogram = new QuantityDTO(1.0, WeightUnit.KILOGRAM);
     private final QuantityDTO hundredCelsius = new QuantityDTO(100.0, TemperatureUnit.CELSIUS);
 
-    private final ListRepository repository = new ListRepository();
+    private final IQuantityMeasurementRepository repository = mock(IQuantityMeasurementRepository.class);
     private final IQuantityMeasurementService service = new QuantityMeasurementServiceImpl(repository);
+
+    // everything the service gave to the repository, in order
+    private List<QuantityMeasurementEntity> saved() {
+        ArgumentCaptor<QuantityMeasurementEntity> captor = ArgumentCaptor.forClass(QuantityMeasurementEntity.class);
+        verify(repository, atLeastOnce()).save(captor.capture());
+        return captor.getAllValues();
+    }
 
     private static void assertQuantity(double value, String unit, String type, QuantityDTO actual) {
         assertEquals(value, actual.getValue(), 0.01);
@@ -51,9 +50,9 @@ class QuantityMeasurementServiceTest {
     // checks the exception and that the failure was saved with the same message
     private void assertFails(String message, Executable call) {
         assertEquals(message, assertThrows(QuantityMeasurementException.class, call).getMessage());
-        QuantityMeasurementEntity saved = repository.saved.get(repository.saved.size() - 1);
-        assertTrue(saved.isError());
-        assertEquals(message, saved.getErrorMessage());
+        QuantityMeasurementEntity last = saved().get(saved().size() - 1);
+        assertTrue(last.isError());
+        assertEquals(message, last.getErrorMessage());
     }
 
     @Test
@@ -152,11 +151,11 @@ class QuantityMeasurementServiceTest {
         service.divide(oneFoot, twelveInches);
 
         assertEquals(List.of("COMPARE", "CONVERT", "ADD", "SUBTRACT", "DIVIDE"),
-                repository.saved.stream().map(QuantityMeasurementEntity::getOperation).toList());
-        assertEquals("true", repository.saved.get(0).getResultString());
-        assertEquals("INCHES", repository.saved.get(1).getResultUnit());
-        assertEquals(2.0, repository.saved.get(2).getResultValue());
-        assertNull(repository.saved.get(4).getResultUnit());
+                saved().stream().map(QuantityMeasurementEntity::getOperation).toList());
+        assertEquals("true", saved().get(0).getResultString());
+        assertEquals("INCHES", saved().get(1).getResultUnit());
+        assertEquals(2.0, saved().get(2).getResultValue());
+        assertNull(saved().get(4).getResultUnit());
     }
 
     @Test

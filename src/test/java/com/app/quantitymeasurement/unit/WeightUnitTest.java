@@ -1,4 +1,4 @@
-package com.bridgelabz;
+package com.app.quantitymeasurement.unit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
