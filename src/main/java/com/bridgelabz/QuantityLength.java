@@ -6,24 +6,6 @@ import java.math.RoundingMode;
 // One class for every length unit, so feet and inches no longer need separate classes.
 public class QuantityLength {
 
-    // Each unit stores how many feet it is equal to. Feet is the base unit.
-    public enum LengthUnit {
-        FEET(1.0),
-        INCHES(1.0 / 12.0),
-        YARDS(3.0),
-        CENTIMETERS(0.393701 / 12.0);
-
-        private final double conversionFactor;
-
-        LengthUnit(double conversionFactor) {
-            this.conversionFactor = conversionFactor;
-        }
-
-        public double getConversionFactor() {
-            return conversionFactor;
-        }
-    }
-
     private final double value;
     private final LengthUnit unit;
 
@@ -47,7 +29,7 @@ public class QuantityLength {
     }
 
     private double toBaseUnit() {
-        return value * unit.getConversionFactor();
+        return unit.convertToBaseUnit(value);
     }
 
     /**
@@ -76,7 +58,7 @@ public class QuantityLength {
             return this;
         }
         // source unit -> feet -> target unit
-        return new QuantityLength(toBaseUnit() / target.getConversionFactor(), target);
+        return new QuantityLength(target.convertFromBaseUnit(toBaseUnit()), target);
     }
 
     /**
@@ -108,7 +90,7 @@ public class QuantityLength {
             throw new IllegalArgumentException("Target unit cannot be null");
         }
         double sumInFeet = toBaseUnit() + other.toBaseUnit();
-        return new QuantityLength(roundToTwoDecimals(sumInFeet / target.getConversionFactor()), target);
+        return new QuantityLength(roundToTwoDecimals(target.convertFromBaseUnit(sumInFeet)), target);
     }
 
     private static double roundToTwoDecimals(double number) {

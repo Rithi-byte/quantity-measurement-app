@@ -1,7 +1,5 @@
 package com.bridgelabz;
 
-import com.bridgelabz.QuantityLength.LengthUnit;
-
 public class QuantityMeasurementApp {
 
     // prints both lengths and whether they are equal
