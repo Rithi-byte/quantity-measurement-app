@@ -31,3 +31,4 @@ A Java application that compares, converts and calculates quantities in differen
 | UC10 | One generic Quantity class for every measurement | `feature/uc10_generic_quantity_class_with_unit_interface` |
 | UC11 | Litres, millilitres and gallons | `feature/uc11_volume_measurement` |
 | UC12 | Subtract and divide | `feature/uc12_subtraction_and_division_operations` |
+| UC13 | Keep the arithmetic in one place | `feature/uc13_centralized_arithmetic_logic` |
