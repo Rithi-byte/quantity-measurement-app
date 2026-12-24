@@ -6,6 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.app.quantitymeasurement.model.QuantityMeasurementEntity;
 import com.app.quantitymeasurement.repository.QuantityMeasurementRepository;
+import com.app.quantitymeasurement.unit.IMeasurable;
+import com.app.quantitymeasurement.unit.LengthUnit;
+import com.app.quantitymeasurement.unit.TemperatureUnit;
+import com.app.quantitymeasurement.unit.VolumeUnit;
+import com.app.quantitymeasurement.unit.WeightUnit;
 import com.jayway.jsonpath.JsonPath;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -152,6 +157,27 @@ class QuantityMeasurementApplicationTests {
             throw new IllegalStateException("something failed after saving");
         }));
         assertEquals(0, repository.count());
+    }
+
+    @Test
+    void testWebPageLoads() throws Exception {
+        HttpResponse<String> page = get("/");
+        assertEquals(200, page.statusCode());
+        assertTrue(page.body().contains("<title>Quantity Measurement</title>"));
+        assertEquals(200, get("/style.css").statusCode());
+        assertEquals(200, get("/app.js").statusCode());
+    }
+
+    @Test
+    void testWebPage_KnowsEveryUnit() throws Exception {
+        String script = get("/app.js").body();
+        for (IMeasurable[] units : new IMeasurable[][] {
+            LengthUnit.values(), WeightUnit.values(), VolumeUnit.values(), TemperatureUnit.values()
+        }) {
+            for (IMeasurable unit : units) {
+                assertTrue(script.contains(unit.getUnitName() + ": ["), unit.getUnitName());
+            }
+        }
     }
 
     @Test
