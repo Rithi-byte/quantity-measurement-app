@@ -35,4 +35,10 @@ class QuantityMeasurementAppTest {
         assertEquals(expected, QuantityMeasurementApp.demonstrateLengthConversion(
                 new QuantityLength(1.0, LengthUnit.FEET), LengthUnit.INCHES));
     }
+
+    @Test
+    void testDemonstrateLengthAddition() {
+        assertEquals(new QuantityLength(2.0, LengthUnit.FEET), QuantityMeasurementApp.demonstrateLengthAddition(
+                new QuantityLength(1.0, LengthUnit.FEET), new QuantityLength(12.0, LengthUnit.INCHES)));
+    }
 }
