@@ -26,3 +26,4 @@ A Java application that compares, converts and calculates quantities in differen
 | UC5 | Convert a length to another unit | `feature/uc5_unit_to_unit_conversion` |
 | UC6 | Add two lengths | `feature/uc6_addition_of_two_length_units` |
 | UC7 | Choose the unit of the sum | `feature/uc7_addition_with_target_unit_specification` |
+| UC8 | Move LengthUnit to its own file | `feature/uc8_refactoring_unit_enum_to_standalone` |
