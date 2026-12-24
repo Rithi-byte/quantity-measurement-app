@@ -20,3 +20,4 @@ A Java application that compares, converts and calculates quantities in differen
 | Use case | What it adds | Branch |
 | --- | --- | --- |
 | UC1 | Compare two lengths in feet | `feature/uc1_feet_measurement_equality` |
+| UC2 | Compare lengths in inches as well | `feature/uc2_feet_and_inches_measurement_equality` |
