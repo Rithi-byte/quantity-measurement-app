@@ -1,7 +1,7 @@
 package com.bridgelabz;
 
 // Each unit stores how many feet it is equal to, and does its own converting. Feet is the base unit.
-public enum LengthUnit {
+public enum LengthUnit implements IMeasurable {
     FEET(1.0),
     INCHES(1.0 / 12.0),
     YARDS(3.0),
@@ -13,17 +13,25 @@ public enum LengthUnit {
         this.conversionFactor = conversionFactor;
     }
 
+    @Override
     public double getConversionFactor() {
         return conversionFactor;
     }
 
     // this unit -> feet
+    @Override
     public double convertToBaseUnit(double value) {
         return value * conversionFactor;
     }
 
     // feet -> this unit
+    @Override
     public double convertFromBaseUnit(double baseValue) {
         return baseValue / conversionFactor;
+    }
+
+    @Override
+    public String getUnitName() {
+        return name();
     }
 }

@@ -3,13 +3,13 @@ package com.bridgelabz;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-// Same design as QuantityLength, but for weight. A weight is never equal to a length.
-public class QuantityWeight {
+// One class for every kind of measurement. U is the unit type, such as LengthUnit or WeightUnit.
+public class Quantity<U extends IMeasurable> {
 
     private final double value;
-    private final WeightUnit unit;
+    private final U unit;
 
-    public QuantityWeight(double value, WeightUnit unit) {
+    public Quantity(double value, U unit) {
         if (unit == null) {
             throw new IllegalArgumentException("Unit cannot be null");
         }
@@ -24,7 +24,7 @@ public class QuantityWeight {
         return value;
     }
 
-    public WeightUnit getUnit() {
+    public U getUnit() {
         return unit;
     }
 
@@ -33,7 +33,7 @@ public class QuantityWeight {
     }
 
     /**
-     * Converts a value from one weight unit to another.
+     * Converts a value from one unit to another.
      *
      * @param value  the number to convert
      * @param source the unit the value is in now
@@ -41,56 +41,56 @@ public class QuantityWeight {
      * @return the converted value, not rounded
      * @throws IllegalArgumentException if a unit is null or the value is not finite
      */
-    public static double convert(double value, WeightUnit source, WeightUnit target) {
-        return new QuantityWeight(value, source).convertTo(target).getValue();
+    public static <U extends IMeasurable> double convert(double value, U source, U target) {
+        return new Quantity<>(value, source).convertTo(target).getValue();
     }
 
     /**
-     * Returns this weight in another unit. This object does not change.
+     * Returns this quantity in another unit. This object does not change.
      *
      * @throws IllegalArgumentException if the target unit is null
      */
-    public QuantityWeight convertTo(WeightUnit target) {
+    public Quantity<U> convertTo(U target) {
         if (target == null) {
             throw new IllegalArgumentException("Target unit cannot be null");
         }
         if (target == unit) {
             return this;
         }
-        // source unit -> kilograms -> target unit
-        return new QuantityWeight(target.convertFromBaseUnit(toBaseUnit()), target);
+        // source unit -> base unit -> target unit
+        return new Quantity<>(target.convertFromBaseUnit(toBaseUnit()), target);
     }
 
     /**
-     * Adds another weight to this one.
+     * Adds another quantity to this one.
      *
-     * @return a new weight in this weight's unit, rounded to two decimal places
-     * @throws IllegalArgumentException if the other weight is null
+     * @return a new quantity in this quantity's unit, rounded to two decimal places
+     * @throws IllegalArgumentException if the other quantity is null
      */
-    public QuantityWeight add(QuantityWeight other) {
+    public Quantity<U> add(Quantity<U> other) {
         return addInUnit(other, unit);
     }
 
     /**
-     * Adds another weight to this one and gives the answer in the chosen unit.
+     * Adds another quantity to this one and gives the answer in the chosen unit.
      *
-     * @return a new weight in the target unit, rounded to two decimal places
-     * @throws IllegalArgumentException if the other weight or the target unit is null
+     * @return a new quantity in the target unit, rounded to two decimal places
+     * @throws IllegalArgumentException if the other quantity or the target unit is null
      */
-    public QuantityWeight add(QuantityWeight other, WeightUnit target) {
+    public Quantity<U> add(Quantity<U> other, U target) {
         return addInUnit(other, target);
     }
 
     // both add methods share this code
-    private QuantityWeight addInUnit(QuantityWeight other, WeightUnit target) {
+    private Quantity<U> addInUnit(Quantity<U> other, U target) {
         if (other == null) {
-            throw new IllegalArgumentException("Weight to add cannot be null");
+            throw new IllegalArgumentException("Quantity to add cannot be null");
         }
         if (target == null) {
             throw new IllegalArgumentException("Target unit cannot be null");
         }
-        double sumInKilograms = toBaseUnit() + other.toBaseUnit();
-        return new QuantityWeight(roundToTwoDecimals(target.convertFromBaseUnit(sumInKilograms)), target);
+        double baseSum = toBaseUnit() + other.toBaseUnit();
+        return new Quantity<>(roundToTwoDecimals(target.convertFromBaseUnit(baseSum)), target);
     }
 
     private static double roundToTwoDecimals(double number) {
@@ -100,7 +100,7 @@ public class QuantityWeight {
         return BigDecimal.valueOf(number).setScale(2, RoundingMode.HALF_UP).doubleValue();
     }
 
-    // Decimal conversions leave tiny errors, so weights are compared to 5 decimal places.
+    // Decimal conversions leave tiny errors, so quantities are compared to 5 decimal places.
     private double comparableValue() {
         double base = toBaseUnit();
         if (!Double.isFinite(base)) {
@@ -117,8 +117,12 @@ public class QuantityWeight {
         if (obj == null || getClass() != obj.getClass()) {
             return false;
         }
-        QuantityWeight other = (QuantityWeight) obj;
-        // compare both weights in kilograms
+        Quantity<?> other = (Quantity<?>) obj;
+        // a length can never equal a weight
+        if (unit.getClass() != other.unit.getClass()) {
+            return false;
+        }
+        // compare both quantities in the base unit
         return Double.compare(comparableValue(), other.comparableValue()) == 0;
     }
 
@@ -129,6 +133,6 @@ public class QuantityWeight {
 
     @Override
     public String toString() {
-        return "Quantity(" + value + ", " + unit + ")";
+        return "Quantity(" + value + ", " + unit.getUnitName() + ")";
     }
 }
