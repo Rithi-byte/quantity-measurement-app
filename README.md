@@ -28,3 +28,4 @@ A Java application that compares, converts and calculates quantities in differen
 | UC7 | Choose the unit of the sum | `feature/uc7_addition_with_target_unit_specification` |
 | UC8 | Move LengthUnit to its own file | `feature/uc8_refactoring_unit_enum_to_standalone` |
 | UC9 | Kilograms, grams and pounds | `feature/uc9_weight_measurement` |
+| UC10 | One generic Quantity class for every measurement | `feature/uc10_generic_quantity_class_with_unit_interface` |
