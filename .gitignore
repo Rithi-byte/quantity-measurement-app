@@ -1,0 +1,31 @@
+### Build output ###
+target/
+
+### IntelliJ IDEA ###
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+### Eclipse ###
+.classpath
+.factorypath
+.project
+.settings/
+bin/
+
+### VS Code ###
+.vscode/
+
+### Compiled files ###
+*.class
+*.jar
+
+### Mac OS ###
+.DS_Store
+
+### Saved measurements ###
+*.ser
+*.mv.db
+*.trace.db
