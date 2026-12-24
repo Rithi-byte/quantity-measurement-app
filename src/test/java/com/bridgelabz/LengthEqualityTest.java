@@ -8,22 +8,22 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-class QuantityLengthTest {
+class LengthEqualityTest {
 
-    private static QuantityLength feet(double value) {
-        return new QuantityLength(value, LengthUnit.FEET);
+    private static Quantity<LengthUnit> feet(double value) {
+        return new Quantity<>(value, LengthUnit.FEET);
     }
 
-    private static QuantityLength inches(double value) {
-        return new QuantityLength(value, LengthUnit.INCHES);
+    private static Quantity<LengthUnit> inches(double value) {
+        return new Quantity<>(value, LengthUnit.INCHES);
     }
 
-    private static QuantityLength yards(double value) {
-        return new QuantityLength(value, LengthUnit.YARDS);
+    private static Quantity<LengthUnit> yards(double value) {
+        return new Quantity<>(value, LengthUnit.YARDS);
     }
 
-    private static QuantityLength centimeters(double value) {
-        return new QuantityLength(value, LengthUnit.CENTIMETERS);
+    private static Quantity<LengthUnit> centimeters(double value) {
+        return new Quantity<>(value, LengthUnit.CENTIMETERS);
     }
 
     @Test
@@ -63,7 +63,7 @@ class QuantityLengthTest {
 
     @Test
     void testEquality_NullUnit() {
-        assertThrows(IllegalArgumentException.class, () -> new QuantityLength(1.0, null));
+        assertThrows(IllegalArgumentException.class, () -> new Quantity<>(1.0, null));
     }
 
     @Test
@@ -74,7 +74,7 @@ class QuantityLengthTest {
 
     @Test
     void testEquality_SameReference() {
-        QuantityLength length = feet(1.0);
+        Quantity<LengthUnit> length = feet(1.0);
         assertTrue(length.equals(length));
     }
 
@@ -158,12 +158,12 @@ class QuantityLengthTest {
 
     @Test
     void testEquality_YardWithNullUnit() {
-        assertThrows(IllegalArgumentException.class, () -> new QuantityLength(3.0, null));
+        assertThrows(IllegalArgumentException.class, () -> new Quantity<>(3.0, null));
     }
 
     @Test
     void testEquality_YardSameReference() {
-        QuantityLength length = yards(1.0);
+        Quantity<LengthUnit> length = yards(1.0);
         assertTrue(length.equals(length));
     }
 
@@ -174,7 +174,7 @@ class QuantityLengthTest {
 
     @Test
     void testEquality_CentimetersSameReference() {
-        QuantityLength length = centimeters(1.0);
+        Quantity<LengthUnit> length = centimeters(1.0);
         assertTrue(length.equals(length));
     }
 

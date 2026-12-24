@@ -10,11 +10,11 @@ class LengthAdditionTest {
     // sums are rounded to two decimal places
     private static final double EPSILON = 0.01;
 
-    private static QuantityLength length(double value, LengthUnit unit) {
-        return new QuantityLength(value, unit);
+    private static Quantity<LengthUnit> length(double value, LengthUnit unit) {
+        return new Quantity<>(value, unit);
     }
 
-    private static void assertSum(double value, LengthUnit unit, QuantityLength actual) {
+    private static void assertSum(double value, LengthUnit unit, Quantity<LengthUnit> actual) {
         assertEquals(value, actual.getValue(), EPSILON);
         assertEquals(unit, actual.getUnit());
     }
@@ -51,8 +51,8 @@ class LengthAdditionTest {
 
     @Test
     void testAddition_Commutativity() {
-        QuantityLength foot = length(1.0, LengthUnit.FEET);
-        QuantityLength inches = length(12.0, LengthUnit.INCHES);
+        Quantity<LengthUnit> foot = length(1.0, LengthUnit.FEET);
+        Quantity<LengthUnit> inches = length(12.0, LengthUnit.INCHES);
         assertEquals(foot.add(inches), inches.add(foot));
     }
 
@@ -83,8 +83,8 @@ class LengthAdditionTest {
 
     @Test
     void testAddition_DoesNotChangeOperands() {
-        QuantityLength first = length(1.0, LengthUnit.FEET);
-        QuantityLength second = length(12.0, LengthUnit.INCHES);
+        Quantity<LengthUnit> first = length(1.0, LengthUnit.FEET);
+        Quantity<LengthUnit> second = length(12.0, LengthUnit.INCHES);
         first.add(second);
         assertEquals(1.0, first.getValue());
         assertEquals(12.0, second.getValue());

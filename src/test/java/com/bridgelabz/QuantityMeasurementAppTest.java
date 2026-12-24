@@ -10,54 +10,45 @@ class QuantityMeasurementAppTest {
 
     @Test
     void testDemonstrateLengthEquality_EqualLengths() {
-        assertTrue(QuantityMeasurementApp.demonstrateLengthEquality(
-                new QuantityLength(1.0, LengthUnit.FEET), new QuantityLength(12.0, LengthUnit.INCHES)));
+        assertTrue(QuantityMeasurementApp.demonstrateEquality(
+                new Quantity<>(1.0, LengthUnit.FEET), new Quantity<>(12.0, LengthUnit.INCHES)));
     }
 
     @Test
     void testDemonstrateLengthEquality_DifferentLengths() {
-        assertFalse(QuantityMeasurementApp.demonstrateLengthEquality(
-                new QuantityLength(1.0, LengthUnit.FEET), new QuantityLength(1.0, LengthUnit.INCHES)));
+        assertFalse(QuantityMeasurementApp.demonstrateEquality(
+                new Quantity<>(1.0, LengthUnit.FEET), new Quantity<>(1.0, LengthUnit.INCHES)));
     }
 
     @Test
-    void testDemonstrateLengthComparison() {
-        assertTrue(QuantityMeasurementApp.demonstrateLengthComparison(
-                1.0, LengthUnit.YARDS, 3.0, LengthUnit.FEET));
-    }
-
-    @Test
-    void testDemonstrateLengthConversion_BothOverloads() {
-        QuantityLength expected = new QuantityLength(12.0, LengthUnit.INCHES);
-        assertEquals(expected, QuantityMeasurementApp.demonstrateLengthConversion(
-                1.0, LengthUnit.FEET, LengthUnit.INCHES));
-        assertEquals(expected, QuantityMeasurementApp.demonstrateLengthConversion(
-                new QuantityLength(1.0, LengthUnit.FEET), LengthUnit.INCHES));
+    void testDemonstrateLengthConversion() {
+        assertEquals(new Quantity<>(12.0, LengthUnit.INCHES), QuantityMeasurementApp.demonstrateConversion(
+                new Quantity<>(1.0, LengthUnit.FEET), LengthUnit.INCHES));
     }
 
     @Test
     void testDemonstrateLengthAddition() {
-        assertEquals(new QuantityLength(2.0, LengthUnit.FEET), QuantityMeasurementApp.demonstrateLengthAddition(
-                new QuantityLength(1.0, LengthUnit.FEET), new QuantityLength(12.0, LengthUnit.INCHES)));
+        assertEquals(new Quantity<>(2.0, LengthUnit.FEET), QuantityMeasurementApp.demonstrateAddition(
+                new Quantity<>(1.0, LengthUnit.FEET), new Quantity<>(12.0, LengthUnit.INCHES)));
     }
 
     @Test
     void testDemonstrateLengthAddition_WithTargetUnit() {
-        assertEquals(new QuantityLength(24.0, LengthUnit.INCHES), QuantityMeasurementApp.demonstrateLengthAddition(
-                new QuantityLength(1.0, LengthUnit.FEET),
-                new QuantityLength(12.0, LengthUnit.INCHES),
+        assertEquals(new Quantity<>(24.0, LengthUnit.INCHES), QuantityMeasurementApp.demonstrateAddition(
+                new Quantity<>(1.0, LengthUnit.FEET),
+                new Quantity<>(12.0, LengthUnit.INCHES),
                 LengthUnit.INCHES));
     }
 
     @Test
     void testDemonstrateWeightOperations() {
-        QuantityWeight kilogram = new QuantityWeight(1.0, WeightUnit.KILOGRAM);
-        QuantityWeight grams = new QuantityWeight(1000.0, WeightUnit.GRAM);
-        QuantityWeight twoKilograms = new QuantityWeight(2.0, WeightUnit.KILOGRAM);
-        assertTrue(QuantityMeasurementApp.demonstrateWeightEquality(kilogram, grams));
-        assertEquals(grams, QuantityMeasurementApp.demonstrateWeightConversion(kilogram, WeightUnit.GRAM));
-        assertEquals(twoKilograms, QuantityMeasurementApp.demonstrateWeightAddition(kilogram, grams));
+        Quantity<WeightUnit> kilogram = new Quantity<>(1.0, WeightUnit.KILOGRAM);
+        Quantity<WeightUnit> grams = new Quantity<>(1000.0, WeightUnit.GRAM);
+        Quantity<WeightUnit> twoKilograms = new Quantity<>(2.0, WeightUnit.KILOGRAM);
+        assertTrue(QuantityMeasurementApp.demonstrateEquality(kilogram, grams));
+        assertEquals(grams, QuantityMeasurementApp.demonstrateConversion(kilogram, WeightUnit.GRAM));
+        assertEquals(twoKilograms, QuantityMeasurementApp.demonstrateAddition(kilogram, grams));
         assertEquals(twoKilograms,
-                QuantityMeasurementApp.demonstrateWeightAddition(kilogram, grams, WeightUnit.GRAM));
+                QuantityMeasurementApp.demonstrateAddition(kilogram, grams, WeightUnit.GRAM));
     }
 }

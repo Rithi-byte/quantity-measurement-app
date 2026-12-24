@@ -8,13 +8,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-class QuantityWeightTest {
+class WeightTest {
 
-    private static QuantityWeight weight(double value, WeightUnit unit) {
-        return new QuantityWeight(value, unit);
+    private static Quantity<WeightUnit> weight(double value, WeightUnit unit) {
+        return new Quantity<>(value, unit);
     }
 
-    private static void assertWeight(double value, WeightUnit unit, QuantityWeight actual, double epsilon) {
+    private static void assertWeight(double value, WeightUnit unit, Quantity<WeightUnit> actual, double epsilon) {
         assertEquals(value, actual.getValue(), epsilon);
         assertEquals(unit, actual.getUnit());
     }
@@ -61,7 +61,7 @@ class QuantityWeightTest {
 
     @Test
     void testEquality_WeightVsLength_Incompatible() {
-        assertFalse(weight(1.0, WeightUnit.KILOGRAM).equals((Object) new QuantityLength(1.0, LengthUnit.FEET)));
+        assertFalse(weight(1.0, WeightUnit.KILOGRAM).equals((Object) new Quantity<>(1.0, LengthUnit.FEET)));
     }
 
     @Test
@@ -71,13 +71,13 @@ class QuantityWeightTest {
 
     @Test
     void testEquality_SameReference() {
-        QuantityWeight weight = weight(1.0, WeightUnit.KILOGRAM);
+        Quantity<WeightUnit> weight = weight(1.0, WeightUnit.KILOGRAM);
         assertTrue(weight.equals(weight));
     }
 
     @Test
     void testEquality_NullUnit() {
-        assertThrows(IllegalArgumentException.class, () -> new QuantityWeight(1.0, null));
+        assertThrows(IllegalArgumentException.class, () -> new Quantity<>(1.0, null));
     }
 
     @Test
@@ -221,7 +221,7 @@ class QuantityWeightTest {
 
     @Test
     void testAddition_NullOperandOrUnit() {
-        QuantityWeight weight = weight(1.0, WeightUnit.KILOGRAM);
+        Quantity<WeightUnit> weight = weight(1.0, WeightUnit.KILOGRAM);
         assertThrows(IllegalArgumentException.class, () -> weight.add(null));
         assertThrows(IllegalArgumentException.class, () -> weight.add(weight, null));
         assertThrows(IllegalArgumentException.class, () -> weight.convertTo(null));

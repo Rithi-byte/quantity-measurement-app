@@ -10,11 +10,11 @@ class LengthAdditionTargetUnitTest {
     // sums are rounded to two decimal places
     private static final double EPSILON = 0.01;
 
-    private static QuantityLength length(double value, LengthUnit unit) {
-        return new QuantityLength(value, unit);
+    private static Quantity<LengthUnit> length(double value, LengthUnit unit) {
+        return new Quantity<>(value, unit);
     }
 
-    private static void assertSum(double value, LengthUnit unit, QuantityLength actual) {
+    private static void assertSum(double value, LengthUnit unit, Quantity<LengthUnit> actual) {
         assertEquals(value, actual.getValue(), EPSILON);
         assertEquals(unit, actual.getUnit());
     }
@@ -57,8 +57,8 @@ class LengthAdditionTargetUnitTest {
 
     @Test
     void testAddition_ExplicitTargetUnit_Commutativity() {
-        QuantityLength foot = length(1.0, LengthUnit.FEET);
-        QuantityLength inches = length(12.0, LengthUnit.INCHES);
+        Quantity<LengthUnit> foot = length(1.0, LengthUnit.FEET);
+        Quantity<LengthUnit> inches = length(12.0, LengthUnit.INCHES);
         assertEquals(foot.add(inches, LengthUnit.YARDS), inches.add(foot, LengthUnit.YARDS));
     }
 
@@ -103,8 +103,8 @@ class LengthAdditionTargetUnitTest {
         for (LengthUnit first : LengthUnit.values()) {
             for (LengthUnit second : LengthUnit.values()) {
                 for (LengthUnit target : LengthUnit.values()) {
-                    double expected = QuantityLength.convert(3.0, first, target)
-                            + QuantityLength.convert(4.0, second, target);
+                    double expected = Quantity.convert(3.0, first, target)
+                            + Quantity.convert(4.0, second, target);
                     assertSum(expected, target, length(3.0, first).add(length(4.0, second), target));
                 }
             }
