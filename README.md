@@ -35,3 +35,52 @@ A Java application that compares, converts and calculates quantities in differen
 | UC14 | Celsius, Fahrenheit and Kelvin, without arithmetic | `feature/uc14_temperature_measurement` |
 | UC15 | Controller, service and repository layers | `feature/uc15_n_tier_architecture` |
 | UC16 | Save measurements in a database with JDBC | `feature/uc16_database_integration_with_jdbc` |
+| UC17 | Spring Boot REST services with JPA | `feature/uc17_spring_framework_integration_rest_services_and_jpa` |
+
+## Run it
+
+Java 21 is needed. Maven is downloaded by the wrapper the first time.
+
+```
+git checkout develop
+.\mvnw.cmd test
+.\mvnw.cmd spring-boot:run
+```
+
+| Page | Address |
+| --- | --- |
+| Try the API (Swagger) | http://localhost:8080/swagger-ui.html |
+| Database console | http://localhost:8080/h2-console |
+| Health check | http://localhost:8080/actuator/health |
+
+For the database console use the JDBC URL `jdbc:h2:mem:quantitymeasurementdb`, the user `sa` and no password.
+The data is kept in memory, so it is gone when the application stops.
+
+## API
+
+All addresses start with `/api/v1/quantities`.
+
+| Request | What it does |
+| --- | --- |
+| POST `/compare` | are the two quantities equal? |
+| POST `/convert` | converts the first quantity to the unit of the second |
+| POST `/add` | adds them, optionally with `?targetUnit=INCHES` |
+| POST `/subtract` | subtracts the second from the first, optionally with `?targetUnit=INCHES` |
+| POST `/divide` | divides the first by the second |
+| GET `/history/operation/{operation}` | past operations, for example `ADD` |
+| GET `/history/type/{measurementType}` | past operations on one type, for example `LengthUnit` |
+| GET `/history/errored` | operations that failed |
+| GET `/count/{operation}` | how many of these worked |
+
+Every POST takes the same body:
+
+```json
+{
+  "thisQuantityDTO": {"value": 1.0, "unit": "FEET", "measurementType": "LengthUnit"},
+  "thatQuantityDTO": {"value": 12.0, "unit": "INCHES", "measurementType": "LengthUnit"}
+}
+```
+
+## Rounding
+
+Sums and differences are rounded to two decimal places. Conversions and divisions are not rounded.
