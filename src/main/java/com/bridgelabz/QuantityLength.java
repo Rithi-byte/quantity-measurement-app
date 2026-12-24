@@ -50,6 +50,35 @@ public class QuantityLength {
         return value * unit.getConversionFactor();
     }
 
+    /**
+     * Converts a value from one length unit to another.
+     *
+     * @param value  the number to convert
+     * @param source the unit the value is in now
+     * @param target the unit wanted
+     * @return the converted value, not rounded
+     * @throws IllegalArgumentException if a unit is null or the value is not finite
+     */
+    public static double convert(double value, LengthUnit source, LengthUnit target) {
+        return new QuantityLength(value, source).convertTo(target).getValue();
+    }
+
+    /**
+     * Returns this length in another unit. This object does not change.
+     *
+     * @throws IllegalArgumentException if the target unit is null
+     */
+    public QuantityLength convertTo(LengthUnit target) {
+        if (target == null) {
+            throw new IllegalArgumentException("Target unit cannot be null");
+        }
+        if (target == unit) {
+            return this;
+        }
+        // source unit -> feet -> target unit
+        return new QuantityLength(toBaseUnit() / target.getConversionFactor(), target);
+    }
+
     // Decimal conversions leave tiny errors, so lengths are compared to 5 decimal places.
     private double comparableValue() {
         double base = toBaseUnit();

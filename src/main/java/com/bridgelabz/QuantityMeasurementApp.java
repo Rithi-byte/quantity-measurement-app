@@ -12,16 +12,33 @@ public class QuantityMeasurementApp {
         return equal;
     }
 
+    // creates both lengths from raw values and compares them
+    public static boolean demonstrateLengthComparison(
+            double firstValue, LengthUnit firstUnit, double secondValue, LengthUnit secondUnit) {
+        return demonstrateLengthEquality(
+                new QuantityLength(firstValue, firstUnit), new QuantityLength(secondValue, secondUnit));
+    }
+
+    // converts a raw value
+    public static QuantityLength demonstrateLengthConversion(double value, LengthUnit from, LengthUnit to) {
+        return demonstrateLengthConversion(new QuantityLength(value, from), to);
+    }
+
+    // converts a length that already exists
+    public static QuantityLength demonstrateLengthConversion(QuantityLength length, LengthUnit to) {
+        QuantityLength converted = length.convertTo(to);
+        System.out.println("Input: convert(" + length + ", " + to + ")");
+        System.out.println("Output: " + converted);
+        return converted;
+    }
+
     public static void main(String[] args) {
-        demonstrateLengthEquality(
-                new QuantityLength(1.0, LengthUnit.YARDS), new QuantityLength(3.0, LengthUnit.FEET));
-        demonstrateLengthEquality(
-                new QuantityLength(1.0, LengthUnit.YARDS), new QuantityLength(36.0, LengthUnit.INCHES));
-        demonstrateLengthEquality(
-                new QuantityLength(2.0, LengthUnit.YARDS), new QuantityLength(2.0, LengthUnit.YARDS));
-        demonstrateLengthEquality(
-                new QuantityLength(2.0, LengthUnit.CENTIMETERS), new QuantityLength(2.0, LengthUnit.CENTIMETERS));
-        demonstrateLengthEquality(
-                new QuantityLength(1.0, LengthUnit.CENTIMETERS), new QuantityLength(0.393701, LengthUnit.INCHES));
+        demonstrateLengthComparison(1.0, LengthUnit.FEET, 12.0, LengthUnit.INCHES);
+
+        demonstrateLengthConversion(1.0, LengthUnit.FEET, LengthUnit.INCHES);
+        demonstrateLengthConversion(3.0, LengthUnit.YARDS, LengthUnit.FEET);
+        demonstrateLengthConversion(36.0, LengthUnit.INCHES, LengthUnit.YARDS);
+        demonstrateLengthConversion(1.0, LengthUnit.CENTIMETERS, LengthUnit.INCHES);
+        demonstrateLengthConversion(new QuantityLength(0.0, LengthUnit.FEET), LengthUnit.INCHES);
     }
 }
