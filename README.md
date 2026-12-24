@@ -33,3 +33,4 @@ A Java application that compares, converts and calculates quantities in differen
 | UC12 | Subtract and divide | `feature/uc12_subtraction_and_division_operations` |
 | UC13 | Keep the arithmetic in one place | `feature/uc13_centralized_arithmetic_logic` |
 | UC14 | Celsius, Fahrenheit and Kelvin, without arithmetic | `feature/uc14_temperature_measurement` |
+| UC15 | Controller, service and repository layers | `feature/uc15_n_tier_architecture` |
