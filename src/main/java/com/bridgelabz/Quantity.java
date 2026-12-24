@@ -158,6 +158,8 @@ public class Quantity<U extends IMeasurable> {
 
     // converts both quantities to the base unit and runs the operation
     private double performBaseArithmetic(Quantity<U> other, ArithmeticOperation operation) {
+        // temperature stops here with an exception
+        unit.validateOperationSupport(operation.name());
         return operation.compute(toBaseUnit(), other.toBaseUnit());
     }
 

@@ -85,6 +85,17 @@ public class QuantityMeasurementApp {
                 new Quantity<>(5.0, VolumeUnit.LITRE), new Quantity<>(500.0, VolumeUnit.MILLILITRE));
         demonstrateDivision(new Quantity<>(5.0, VolumeUnit.LITRE), new Quantity<>(10.0, VolumeUnit.LITRE));
 
+        System.out.println("--- Temperature ---");
+        Quantity<TemperatureUnit> hundredCelsius = new Quantity<>(100.0, TemperatureUnit.CELSIUS);
+        demonstrateEquality(hundredCelsius, new Quantity<>(212.0, TemperatureUnit.FAHRENHEIT));
+        demonstrateConversion(hundredCelsius, TemperatureUnit.FAHRENHEIT);
+        demonstrateConversion(new Quantity<>(0.0, TemperatureUnit.CELSIUS), TemperatureUnit.KELVIN);
+        try {
+            demonstrateAddition(hundredCelsius, new Quantity<>(50.0, TemperatureUnit.CELSIUS));
+        } catch (UnsupportedOperationException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+
         System.out.println("--- Different categories ---");
         System.out.println("1 foot equals 1 kilogram: " + oneFoot.equals((Object) oneKilogram));
     }
