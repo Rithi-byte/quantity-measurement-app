@@ -1,12 +1,17 @@
 package com.bridgelabz;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
 // One class for every length unit, so feet and inches no longer need separate classes.
 public class QuantityLength {
 
     // Each unit stores how many feet it is equal to. Feet is the base unit.
     public enum LengthUnit {
         FEET(1.0),
-        INCHES(1.0 / 12.0);
+        INCHES(1.0 / 12.0),
+        YARDS(3.0),
+        CENTIMETERS(0.393701 / 12.0);
 
         private final double conversionFactor;
 
@@ -45,6 +50,15 @@ public class QuantityLength {
         return value * unit.getConversionFactor();
     }
 
+    // Decimal conversions leave tiny errors, so lengths are compared to 5 decimal places.
+    private double comparableValue() {
+        double base = toBaseUnit();
+        if (!Double.isFinite(base)) {
+            return base;
+        }
+        return BigDecimal.valueOf(base).setScale(5, RoundingMode.HALF_UP).doubleValue();
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -55,12 +69,12 @@ public class QuantityLength {
         }
         QuantityLength other = (QuantityLength) obj;
         // compare both lengths in feet
-        return Double.compare(toBaseUnit(), other.toBaseUnit()) == 0;
+        return Double.compare(comparableValue(), other.comparableValue()) == 0;
     }
 
     @Override
     public int hashCode() {
-        return Double.hashCode(toBaseUnit());
+        return Double.hashCode(comparableValue());
     }
 
     @Override
