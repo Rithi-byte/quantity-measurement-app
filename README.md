@@ -37,12 +37,13 @@ A Java application that compares, converts and calculates quantities in differen
 | UC16 | Save measurements in a database with JDBC | `feature/uc16_database_integration_with_jdbc` |
 | UC17 | Spring Boot REST services with JPA | `feature/uc17_spring_framework_integration_rest_services_and_jpa` |
 
-After the use cases, two more branches were added:
+After the use cases, three more branches were added:
 
 | What it adds | Branch |
 | --- | --- |
 | MySQL as the database | `feature/mysql_database` |
 | A web page for the application | `feature/web_ui` |
+| H2 as the default database, MySQL with the `prod` profile | `feature/h2_default_with_mysql_profile` |
 
 ## Run it
 
@@ -51,19 +52,7 @@ Java 21 is needed. Maven is downloaded by the wrapper the first time.
 ```
 git checkout develop
 .\mvnw.cmd test
-```
-
-The application saves its history in MySQL on `localhost:3306` as the user `root`. Give it the password in the
-environment variable `DB_PASSWORD`. The database and its table are created the first time.
-
-```
 .\mvnw.cmd spring-boot:run
-```
-
-`DB_USERNAME` and `DB_URL` can be set to use another user or server. To run without MySQL, use H2:
-
-```
-.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=h2"
 ```
 
 | Page | Address |
@@ -72,9 +61,19 @@ environment variable `DB_PASSWORD`. The database and its table are created the f
 | Try the API (Swagger) | http://localhost:8080/swagger-ui.html |
 | Health check | http://localhost:8080/actuator/health |
 
-With H2 there is also a database console at http://localhost:8080/h2-console. Use the JDBC URL
-`jdbc:h2:mem:quantitymeasurementdb`, the user `sa` and no password. H2 keeps the data in memory, so it is gone when
-the application stops.
+### Database
+
+H2 is the default. It needs no setup, and the data is gone when the application stops. Its console is at
+http://localhost:8080/h2-console, with the JDBC URL `jdbc:h2:mem:quantitymeasurementdb`, the user `sa` and no password.
+
+To keep the history in MySQL, use the `prod` profile. It connects to `localhost:3306` as `root`, and creates the
+database the first time. The password is read from the environment variable `DB_PASSWORD`. `DB_USERNAME` and `DB_URL`
+can be set to use another user or server.
+
+```
+$env:DB_PASSWORD = Read-Host 'MySQL password'
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=prod"
+```
 
 ## API
 
