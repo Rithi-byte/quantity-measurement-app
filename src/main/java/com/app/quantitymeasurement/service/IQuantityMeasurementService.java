@@ -1,27 +1,33 @@
 package com.app.quantitymeasurement.service;
 
-import com.app.quantitymeasurement.entity.QuantityDTO;
+import com.app.quantitymeasurement.model.OperationType;
+import com.app.quantitymeasurement.model.QuantityDTO;
+import com.app.quantitymeasurement.model.QuantityMeasurementDTO;
+import java.util.List;
 
 public interface IQuantityMeasurementService {
 
-    /** Returns true if both quantities are the same amount. */
-    boolean compare(QuantityDTO first, QuantityDTO second);
+    /** Compares two quantities. The resultString is "true" or "false". */
+    QuantityMeasurementDTO compare(QuantityDTO first, QuantityDTO second);
 
     /** Converts the first quantity to the unit of the second. The second value is not used. */
-    QuantityDTO convert(QuantityDTO quantity, QuantityDTO target);
+    QuantityMeasurementDTO convert(QuantityDTO quantity, QuantityDTO target);
 
-    /** Adds two quantities. The answer is in the first quantity's unit. */
-    QuantityDTO add(QuantityDTO first, QuantityDTO second);
+    /** Adds two quantities. Without a target unit (null), the answer is in the first quantity's unit. */
+    QuantityMeasurementDTO add(QuantityDTO first, QuantityDTO second, String targetUnit);
 
-    /** Adds two quantities. The answer is in the target unit, for example "INCHES". */
-    QuantityDTO add(QuantityDTO first, QuantityDTO second, String targetUnit);
+    /** Subtracts the second quantity from the first. The target unit works as in add. */
+    QuantityMeasurementDTO subtract(QuantityDTO first, QuantityDTO second, String targetUnit);
 
-    /** Subtracts the second quantity from the first. The answer is in the first quantity's unit. */
-    QuantityDTO subtract(QuantityDTO first, QuantityDTO second);
+    /** Divides the first quantity by the second. The answer is a plain number without a unit. */
+    QuantityMeasurementDTO divide(QuantityDTO first, QuantityDTO second);
 
-    /** Subtracts the second quantity from the first. The answer is in the target unit. */
-    QuantityDTO subtract(QuantityDTO first, QuantityDTO second, String targetUnit);
+    List<QuantityMeasurementDTO> getHistoryByOperation(OperationType operation);
 
-    /** Divides the first quantity by the second. The answer is a plain number. */
-    double divide(QuantityDTO first, QuantityDTO second);
+    List<QuantityMeasurementDTO> getHistoryByMeasurementType(String measurementType);
+
+    List<QuantityMeasurementDTO> getErrorHistory();
+
+    /** Counts the operations of this kind that worked. */
+    long getOperationCount(OperationType operation);
 }
