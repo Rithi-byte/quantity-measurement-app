@@ -46,6 +46,15 @@ public class QuantityMeasurementApp {
         demonstrateConversion(oneKilogram, WeightUnit.GRAM);
         demonstrateAddition(oneKilogram, thousandGrams, WeightUnit.KILOGRAM);
 
+        System.out.println("--- Volume ---");
+        Quantity<VolumeUnit> oneLitre = new Quantity<>(1.0, VolumeUnit.LITRE);
+        Quantity<VolumeUnit> thousandMillilitres = new Quantity<>(1000.0, VolumeUnit.MILLILITRE);
+        Quantity<VolumeUnit> oneGallon = new Quantity<>(1.0, VolumeUnit.GALLON);
+        demonstrateEquality(oneLitre, thousandMillilitres);
+        demonstrateConversion(oneGallon, VolumeUnit.LITRE);
+        demonstrateAddition(oneLitre, thousandMillilitres);
+        demonstrateAddition(oneLitre, oneGallon, VolumeUnit.MILLILITRE);
+
         System.out.println("--- Different categories ---");
         System.out.println("1 foot equals 1 kilogram: " + oneFoot.equals((Object) oneKilogram));
     }
