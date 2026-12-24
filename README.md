@@ -36,14 +36,7 @@ A Java application that compares, converts and calculates quantities in differen
 | UC15 | Controller, service and repository layers | `feature/uc15_n_tier_architecture` |
 | UC16 | Save measurements in a database with JDBC | `feature/uc16_database_integration_with_jdbc` |
 | UC17 | Spring Boot REST services with JPA | `feature/uc17_spring_framework_integration_rest_services_and_jpa` |
-
-After the use cases, three more branches were added:
-
-| What it adds | Branch |
-| --- | --- |
-| MySQL as the database | `feature/mysql_database` |
-| A web page for the application | `feature/web_ui` |
-| H2 as the default database, MySQL with the `prod` profile | `feature/h2_default_with_mysql_profile` |
+| UC18 | A web page for the application | `feature/uc18_web_ui` |
 
 ## Run it
 
