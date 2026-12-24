@@ -29,6 +29,12 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.5.4</version>
+                <configuration>
+                    <!-- keeps test records out of the real history file -->
+                    <systemPropertyVariables>
+                        <quantity.repository.file>${project.build.directory}/test-measurements.ser</quantity.repository.file>
+                    </systemPropertyVariables>
+                </configuration>
             </plugin>
         </plugins>
     </build>
