@@ -86,11 +86,29 @@ public class QuantityLength {
      * @throws IllegalArgumentException if the other length is null
      */
     public QuantityLength add(QuantityLength other) {
+        return addInUnit(other, unit);
+    }
+
+    /**
+     * Adds another length to this one and gives the answer in the chosen unit.
+     *
+     * @return a new length in the target unit, rounded to two decimal places
+     * @throws IllegalArgumentException if the other length or the target unit is null
+     */
+    public QuantityLength add(QuantityLength other, LengthUnit target) {
+        return addInUnit(other, target);
+    }
+
+    // both add methods share this code
+    private QuantityLength addInUnit(QuantityLength other, LengthUnit target) {
         if (other == null) {
             throw new IllegalArgumentException("Length to add cannot be null");
         }
+        if (target == null) {
+            throw new IllegalArgumentException("Target unit cannot be null");
+        }
         double sumInFeet = toBaseUnit() + other.toBaseUnit();
-        return new QuantityLength(roundToTwoDecimals(sumInFeet / unit.getConversionFactor()), unit);
+        return new QuantityLength(roundToTwoDecimals(sumInFeet / target.getConversionFactor()), target);
     }
 
     private static double roundToTwoDecimals(double number) {
