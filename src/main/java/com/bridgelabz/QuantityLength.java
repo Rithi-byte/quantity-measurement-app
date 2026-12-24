@@ -79,6 +79,27 @@ public class QuantityLength {
         return new QuantityLength(toBaseUnit() / target.getConversionFactor(), target);
     }
 
+    /**
+     * Adds another length to this one.
+     *
+     * @return a new length in this length's unit, rounded to two decimal places
+     * @throws IllegalArgumentException if the other length is null
+     */
+    public QuantityLength add(QuantityLength other) {
+        if (other == null) {
+            throw new IllegalArgumentException("Length to add cannot be null");
+        }
+        double sumInFeet = toBaseUnit() + other.toBaseUnit();
+        return new QuantityLength(roundToTwoDecimals(sumInFeet / unit.getConversionFactor()), unit);
+    }
+
+    private static double roundToTwoDecimals(double number) {
+        if (!Double.isFinite(number)) {
+            return number;
+        }
+        return BigDecimal.valueOf(number).setScale(2, RoundingMode.HALF_UP).doubleValue();
+    }
+
     // Decimal conversions leave tiny errors, so lengths are compared to 5 decimal places.
     private double comparableValue() {
         double base = toBaseUnit();

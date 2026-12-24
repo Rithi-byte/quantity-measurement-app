@@ -32,13 +32,29 @@ public class QuantityMeasurementApp {
         return converted;
     }
 
-    public static void main(String[] args) {
-        demonstrateLengthComparison(1.0, LengthUnit.FEET, 12.0, LengthUnit.INCHES);
+    // adds two lengths, the answer is in the first length's unit
+    public static QuantityLength demonstrateLengthAddition(QuantityLength first, QuantityLength second) {
+        QuantityLength sum = first.add(second);
+        System.out.println("Input: add(" + first + ", " + second + ")");
+        System.out.println("Output: " + sum);
+        return sum;
+    }
 
-        demonstrateLengthConversion(1.0, LengthUnit.FEET, LengthUnit.INCHES);
-        demonstrateLengthConversion(3.0, LengthUnit.YARDS, LengthUnit.FEET);
-        demonstrateLengthConversion(36.0, LengthUnit.INCHES, LengthUnit.YARDS);
-        demonstrateLengthConversion(1.0, LengthUnit.CENTIMETERS, LengthUnit.INCHES);
-        demonstrateLengthConversion(new QuantityLength(0.0, LengthUnit.FEET), LengthUnit.INCHES);
+    public static void main(String[] args) {
+        QuantityLength oneFoot = new QuantityLength(1.0, LengthUnit.FEET);
+        QuantityLength twelveInches = new QuantityLength(12.0, LengthUnit.INCHES);
+
+        demonstrateLengthEquality(oneFoot, twelveInches);
+        demonstrateLengthConversion(oneFoot, LengthUnit.INCHES);
+
+        demonstrateLengthAddition(oneFoot, new QuantityLength(2.0, LengthUnit.FEET));
+        demonstrateLengthAddition(oneFoot, twelveInches);
+        demonstrateLengthAddition(twelveInches, oneFoot);
+        demonstrateLengthAddition(
+                new QuantityLength(1.0, LengthUnit.YARDS), new QuantityLength(3.0, LengthUnit.FEET));
+        demonstrateLengthAddition(
+                new QuantityLength(2.54, LengthUnit.CENTIMETERS), new QuantityLength(1.0, LengthUnit.INCHES));
+        demonstrateLengthAddition(
+                new QuantityLength(5.0, LengthUnit.FEET), new QuantityLength(-2.0, LengthUnit.FEET));
     }
 }
