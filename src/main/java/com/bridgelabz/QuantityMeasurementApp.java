@@ -31,6 +31,28 @@ public class QuantityMeasurementApp {
         return sum;
     }
 
+    // the answer is in the first quantity's unit
+    public static <U extends IMeasurable> Quantity<U> demonstrateSubtraction(
+            Quantity<U> first, Quantity<U> second) {
+        return demonstrateSubtraction(first, second, first.getUnit());
+    }
+
+    // the answer is in the target unit
+    public static <U extends IMeasurable> Quantity<U> demonstrateSubtraction(
+            Quantity<U> first, Quantity<U> second, U target) {
+        Quantity<U> difference = first.subtract(second, target);
+        System.out.println("Input: subtract(" + first + ", " + second + ", " + target.getUnitName() + ")");
+        System.out.println("Output: " + difference);
+        return difference;
+    }
+
+    public static <U extends IMeasurable> double demonstrateDivision(Quantity<U> first, Quantity<U> second) {
+        double ratio = first.divide(second);
+        System.out.println("Input: divide(" + first + ", " + second + ")");
+        System.out.println("Output: " + ratio);
+        return ratio;
+    }
+
     public static void main(String[] args) {
         System.out.println("--- Length ---");
         Quantity<LengthUnit> oneFoot = new Quantity<>(1.0, LengthUnit.FEET);
@@ -38,6 +60,8 @@ public class QuantityMeasurementApp {
         demonstrateEquality(oneFoot, twelveInches);
         demonstrateConversion(oneFoot, LengthUnit.INCHES);
         demonstrateAddition(oneFoot, twelveInches);
+        demonstrateSubtraction(new Quantity<>(10.0, LengthUnit.FEET), new Quantity<>(6.0, LengthUnit.INCHES));
+        demonstrateDivision(new Quantity<>(24.0, LengthUnit.INCHES), new Quantity<>(2.0, LengthUnit.FEET));
 
         System.out.println("--- Weight ---");
         Quantity<WeightUnit> oneKilogram = new Quantity<>(1.0, WeightUnit.KILOGRAM);
@@ -45,6 +69,9 @@ public class QuantityMeasurementApp {
         demonstrateEquality(oneKilogram, thousandGrams);
         demonstrateConversion(oneKilogram, WeightUnit.GRAM);
         demonstrateAddition(oneKilogram, thousandGrams, WeightUnit.KILOGRAM);
+        demonstrateSubtraction(
+                new Quantity<>(10.0, WeightUnit.KILOGRAM), new Quantity<>(5000.0, WeightUnit.GRAM), WeightUnit.GRAM);
+        demonstrateDivision(new Quantity<>(10.0, WeightUnit.KILOGRAM), new Quantity<>(5.0, WeightUnit.KILOGRAM));
 
         System.out.println("--- Volume ---");
         Quantity<VolumeUnit> oneLitre = new Quantity<>(1.0, VolumeUnit.LITRE);
@@ -54,6 +81,9 @@ public class QuantityMeasurementApp {
         demonstrateConversion(oneGallon, VolumeUnit.LITRE);
         demonstrateAddition(oneLitre, thousandMillilitres);
         demonstrateAddition(oneLitre, oneGallon, VolumeUnit.MILLILITRE);
+        demonstrateSubtraction(
+                new Quantity<>(5.0, VolumeUnit.LITRE), new Quantity<>(500.0, VolumeUnit.MILLILITRE));
+        demonstrateDivision(new Quantity<>(5.0, VolumeUnit.LITRE), new Quantity<>(10.0, VolumeUnit.LITRE));
 
         System.out.println("--- Different categories ---");
         System.out.println("1 foot equals 1 kilogram: " + oneFoot.equals((Object) oneKilogram));

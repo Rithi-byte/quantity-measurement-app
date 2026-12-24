@@ -84,13 +84,67 @@ public class Quantity<U extends IMeasurable> {
     // both add methods share this code
     private Quantity<U> addInUnit(Quantity<U> other, U target) {
         if (other == null) {
-            throw new IllegalArgumentException("Quantity to add cannot be null");
+            throw new IllegalArgumentException("Quantity cannot be null");
+        }
+        if (unit.getClass() != other.unit.getClass()) {
+            throw new IllegalArgumentException("Quantities must be of the same measurement type");
         }
         if (target == null) {
             throw new IllegalArgumentException("Target unit cannot be null");
         }
         double baseSum = toBaseUnit() + other.toBaseUnit();
         return new Quantity<>(roundToTwoDecimals(target.convertFromBaseUnit(baseSum)), target);
+    }
+
+    /**
+     * Subtracts another quantity from this one. The order matters: a - b is not the same as b - a.
+     *
+     * @return a new quantity in this quantity's unit, rounded to two decimal places
+     * @throws IllegalArgumentException if the other quantity is null or of a different measurement type
+     */
+    public Quantity<U> subtract(Quantity<U> other) {
+        return subtract(other, unit);
+    }
+
+    /**
+     * Subtracts another quantity from this one and gives the answer in the chosen unit.
+     *
+     * @return a new quantity in the target unit, rounded to two decimal places
+     * @throws IllegalArgumentException if an argument is null or of a different measurement type
+     */
+    public Quantity<U> subtract(Quantity<U> other, U target) {
+        if (other == null) {
+            throw new IllegalArgumentException("Quantity cannot be null");
+        }
+        if (unit.getClass() != other.unit.getClass()) {
+            throw new IllegalArgumentException("Quantities must be of the same measurement type");
+        }
+        if (target == null) {
+            throw new IllegalArgumentException("Target unit cannot be null");
+        }
+        double baseDifference = toBaseUnit() - other.toBaseUnit();
+        return new Quantity<>(roundToTwoDecimals(target.convertFromBaseUnit(baseDifference)), target);
+    }
+
+    /**
+     * Divides this quantity by another. The units cancel out, so the answer is a plain number.
+     *
+     * @return how many times bigger this quantity is, not rounded
+     * @throws IllegalArgumentException if the other quantity is null or of a different measurement type
+     * @throws ArithmeticException      if the other quantity is zero
+     */
+    public double divide(Quantity<U> other) {
+        if (other == null) {
+            throw new IllegalArgumentException("Quantity cannot be null");
+        }
+        if (unit.getClass() != other.unit.getClass()) {
+            throw new IllegalArgumentException("Quantities must be of the same measurement type");
+        }
+        double divisor = other.toBaseUnit();
+        if (divisor == 0.0) {
+            throw new ArithmeticException("Divide by zero");
+        }
+        return toBaseUnit() / divisor;
     }
 
     private static double roundToTwoDecimals(double number) {
