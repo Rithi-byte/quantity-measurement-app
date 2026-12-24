@@ -22,3 +22,4 @@ A Java application that compares, converts and calculates quantities in differen
 | UC1 | Compare two lengths in feet | `feature/uc1_feet_measurement_equality` |
 | UC2 | Compare lengths in inches as well | `feature/uc2_feet_and_inches_measurement_equality` |
 | UC3 | One class for every length unit | `feature/uc3_generic_quantity_class` |
+| UC4 | Yards and centimeters | `feature/uc4_extended_unit_support` |
