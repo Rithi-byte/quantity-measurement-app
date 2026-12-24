@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quantity Measurement</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect y='4' width='16' height='8' fill='%23f2c230'/%3E%3Cpath d='M3 4v4M6 4v3M9 4v4M12 4v3' stroke='%231d2b2a'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <h1>Quantity Measurement</h1>
+    <nav id="types" aria-label="Measurement type"></nav>
+</header>
+
+<main>
+    <section class="bench" aria-label="Calculator">
+        <form id="calculator" novalidate>
+            <div id="operations" class="operations" role="group" aria-label="Operation"></div>
+
+            <div class="quantities">
+                <div class="quantity">
+                    <label for="thisValue">First quantity</label>
+                    <div class="field">
+                        <input id="thisValue" type="number" step="any" value="1">
+                        <select id="thisUnit" aria-label="First unit"></select>
+                    </div>
+                </div>
+
+                <span id="sign" class="sign" aria-hidden="true"></span>
+
+                <div class="quantity">
+                    <label id="thatLabel" for="thatValue">Second quantity</label>
+                    <div class="field">
+                        <input id="thatValue" type="number" step="any" value="12">
+                        <select id="thatUnit" aria-label="Second unit"></select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <label id="targetField">Answer in <select id="targetUnit"></select></label>
+                <button id="submit" type="submit"></button>
+            </div>
+            <p id="note" class="note" hidden>Temperatures can only be compared and converted.</p>
+        </form>
+
+        <div class="ruler" aria-hidden="true"></div>
+        <output id="result" class="result" for="thisValue thatValue">
+            <span id="working" class="working">Enter two quantities to begin.</span>
+            <strong id="answer"></strong>
+        </output>
+    </section>
+
+    <section class="history" aria-labelledby="historyTitle">
+        <div class="history-head">
+            <h2 id="historyTitle">History</h2>
+            <select id="filter" aria-label="Show in history">
+                <optgroup label="Measurement type">
+                    <option value="type/LengthUnit">Length</option>
+                    <option value="type/WeightUnit">Weight</option>
+                    <option value="type/VolumeUnit">Volume</option>
+                    <option value="type/TemperatureUnit">Temperature</option>
+                </optgroup>
+                <optgroup label="Operation">
+                    <option value="operation/COMPARE">Compare</option>
+                    <option value="operation/CONVERT">Convert</option>
+                    <option value="operation/ADD">Add</option>
+                    <option value="operation/SUBTRACT">Subtract</option>
+                    <option value="operation/DIVIDE">Divide</option>
+                </optgroup>
+                <option value="errored">Failed</option>
+            </select>
+        </div>
+        <ol id="records"></ol>
+        <p id="historyNote" class="note"></p>
+    </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
