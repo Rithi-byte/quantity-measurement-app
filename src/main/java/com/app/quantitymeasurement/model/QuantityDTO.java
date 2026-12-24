@@ -96,6 +96,13 @@ public class QuantityDTO {
         this(value, unit.getUnitName(), unit.getMeasurementType());
     }
 
+    // NaN and Infinity are not amounts, and a database cannot store them
+    @JsonIgnore
+    @AssertTrue(message = "Value must be a finite number")
+    public boolean isValueFinite() {
+        return value == null || Double.isFinite(value);
+    }
+
     // FEET belongs to LengthUnit, but KILOGRAM does not. Other mistakes already have their own message above.
     @JsonIgnore
     @AssertTrue(message = "Unit must be valid for the specified measurement type")
