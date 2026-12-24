@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.bridgelabz.QuantityLength.LengthUnit;
 import org.junit.jupiter.api.Test;
 
 class QuantityLengthTest {
