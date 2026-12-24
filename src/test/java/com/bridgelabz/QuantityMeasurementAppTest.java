@@ -48,4 +48,16 @@ class QuantityMeasurementAppTest {
                 new QuantityLength(12.0, LengthUnit.INCHES),
                 LengthUnit.INCHES));
     }
+
+    @Test
+    void testDemonstrateWeightOperations() {
+        QuantityWeight kilogram = new QuantityWeight(1.0, WeightUnit.KILOGRAM);
+        QuantityWeight grams = new QuantityWeight(1000.0, WeightUnit.GRAM);
+        QuantityWeight twoKilograms = new QuantityWeight(2.0, WeightUnit.KILOGRAM);
+        assertTrue(QuantityMeasurementApp.demonstrateWeightEquality(kilogram, grams));
+        assertEquals(grams, QuantityMeasurementApp.demonstrateWeightConversion(kilogram, WeightUnit.GRAM));
+        assertEquals(twoKilograms, QuantityMeasurementApp.demonstrateWeightAddition(kilogram, grams));
+        assertEquals(twoKilograms,
+                QuantityMeasurementApp.demonstrateWeightAddition(kilogram, grams, WeightUnit.GRAM));
+    }
 }
