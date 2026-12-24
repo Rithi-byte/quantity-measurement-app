@@ -47,19 +47,54 @@ public class QuantityMeasurementApp {
         return sum;
     }
 
+    // prints both weights and whether they are equal
+    public static boolean demonstrateWeightEquality(QuantityWeight first, QuantityWeight second) {
+        boolean equal = first.equals(second);
+        System.out.println("Input: " + first + " and " + second);
+        System.out.println("Output: Equal (" + equal + ")");
+        return equal;
+    }
+
+    public static QuantityWeight demonstrateWeightConversion(QuantityWeight weight, WeightUnit to) {
+        QuantityWeight converted = weight.convertTo(to);
+        System.out.println("Input: convert(" + weight + ", " + to + ")");
+        System.out.println("Output: " + converted);
+        return converted;
+    }
+
+    // adds two weights, the answer is in the first weight's unit
+    public static QuantityWeight demonstrateWeightAddition(QuantityWeight first, QuantityWeight second) {
+        QuantityWeight sum = first.add(second);
+        System.out.println("Input: add(" + first + ", " + second + ")");
+        System.out.println("Output: " + sum);
+        return sum;
+    }
+
+    // adds two weights, the answer is in the target unit
+    public static QuantityWeight demonstrateWeightAddition(
+            QuantityWeight first, QuantityWeight second, WeightUnit target) {
+        QuantityWeight sum = first.add(second, target);
+        System.out.println("Input: add(" + first + ", " + second + ", " + target + ")");
+        System.out.println("Output: " + sum);
+        return sum;
+    }
+
     public static void main(String[] args) {
         QuantityLength oneFoot = new QuantityLength(1.0, LengthUnit.FEET);
         QuantityLength twelveInches = new QuantityLength(12.0, LengthUnit.INCHES);
-        QuantityLength oneYard = new QuantityLength(1.0, LengthUnit.YARDS);
-
         demonstrateLengthEquality(oneFoot, twelveInches);
         demonstrateLengthConversion(oneFoot, LengthUnit.INCHES);
         demonstrateLengthAddition(oneFoot, twelveInches);
 
-        demonstrateLengthAddition(oneFoot, twelveInches, LengthUnit.FEET);
-        demonstrateLengthAddition(oneFoot, twelveInches, LengthUnit.INCHES);
-        demonstrateLengthAddition(oneFoot, twelveInches, LengthUnit.YARDS);
-        demonstrateLengthAddition(oneYard, new QuantityLength(3.0, LengthUnit.FEET), LengthUnit.YARDS);
-        demonstrateLengthAddition(new QuantityLength(36.0, LengthUnit.INCHES), oneYard, LengthUnit.FEET);
+        QuantityWeight oneKilogram = new QuantityWeight(1.0, WeightUnit.KILOGRAM);
+        QuantityWeight thousandGrams = new QuantityWeight(1000.0, WeightUnit.GRAM);
+        demonstrateWeightEquality(oneKilogram, thousandGrams);
+        demonstrateWeightEquality(oneKilogram, new QuantityWeight(2.20462, WeightUnit.POUND));
+        demonstrateWeightConversion(oneKilogram, WeightUnit.GRAM);
+        demonstrateWeightConversion(new QuantityWeight(2.0, WeightUnit.POUND), WeightUnit.KILOGRAM);
+        demonstrateWeightAddition(oneKilogram, thousandGrams);
+        demonstrateWeightAddition(oneKilogram, thousandGrams, WeightUnit.GRAM);
+
+        System.out.println("1 kilogram equals 1 foot: " + oneKilogram.equals((Object) oneFoot));
     }
 }
