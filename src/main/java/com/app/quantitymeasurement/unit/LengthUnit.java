@@ -1,14 +1,15 @@
-package com.bridgelabz;
+package com.app.quantitymeasurement.unit;
 
-// Each unit stores how many litres it is equal to, and does its own converting. Litre is the base unit.
-public enum VolumeUnit implements IMeasurable {
-    LITRE(1.0),
-    MILLILITRE(0.001),
-    GALLON(3.78541);
+// Each unit stores how many feet it is equal to, and does its own converting. Feet is the base unit.
+public enum LengthUnit implements IMeasurable {
+    FEET(1.0),
+    INCHES(1.0 / 12.0),
+    YARDS(3.0),
+    CENTIMETERS(1.0 / 30.48);
 
     private final double conversionFactor;
 
-    VolumeUnit(double conversionFactor) {
+    LengthUnit(double conversionFactor) {
         this.conversionFactor = conversionFactor;
     }
 
@@ -17,13 +18,13 @@ public enum VolumeUnit implements IMeasurable {
         return conversionFactor;
     }
 
-    // this unit -> litres
+    // this unit -> feet
     @Override
     public double convertToBaseUnit(double value) {
         return value * conversionFactor;
     }
 
-    // litres -> this unit
+    // feet -> this unit
     @Override
     public double convertFromBaseUnit(double baseValue) {
         return baseValue / conversionFactor;

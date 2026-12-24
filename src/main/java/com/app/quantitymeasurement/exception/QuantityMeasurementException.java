@@ -1,4 +1,4 @@
-package com.bridgelabz;
+package com.app.quantitymeasurement.exception;
 
 // Thrown by the service when an operation cannot be done.
 public class QuantityMeasurementException extends RuntimeException {

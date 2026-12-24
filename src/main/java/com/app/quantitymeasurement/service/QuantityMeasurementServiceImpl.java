@@ -1,10 +1,21 @@
-package com.bridgelabz;
+package com.app.quantitymeasurement.service;
 
+import com.app.quantitymeasurement.entity.QuantityDTO;
+import com.app.quantitymeasurement.entity.QuantityMeasurementEntity;
+import com.app.quantitymeasurement.entity.QuantityModel;
+import com.app.quantitymeasurement.exception.QuantityMeasurementException;
+import com.app.quantitymeasurement.quantity.Quantity;
+import com.app.quantitymeasurement.repository.IQuantityMeasurementRepository;
+import com.app.quantitymeasurement.unit.IMeasurable;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 // The business logic. Every operation is saved in the repository, including the ones that fail.
 public class QuantityMeasurementServiceImpl implements IQuantityMeasurementService {
+
+    private static final Logger logger = LoggerFactory.getLogger(QuantityMeasurementServiceImpl.class);
 
     private final IQuantityMeasurementRepository repository;
 
@@ -80,6 +91,7 @@ public class QuantityMeasurementServiceImpl implements IQuantityMeasurementServi
             result = calculation.get();
         } catch (IllegalArgumentException | ArithmeticException | UnsupportedOperationException e) {
             String message = operation.toLowerCase() + " Error: " + e.getMessage();
+            logger.warn("Operation failed: {}", message);
             repository.save(new QuantityMeasurementEntity(first, second, operation, message));
             throw new QuantityMeasurementException(message, e);
         }

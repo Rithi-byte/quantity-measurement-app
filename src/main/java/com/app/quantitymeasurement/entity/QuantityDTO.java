@@ -1,4 +1,4 @@
-package com.bridgelabz;
+package com.app.quantitymeasurement.entity;
 
 // Carries a quantity between the user and the application. It has no calculation in it.
 public class QuantityDTO {

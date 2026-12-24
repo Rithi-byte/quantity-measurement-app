@@ -1,6 +1,8 @@
-package com.bridgelabz;
+package com.app.quantitymeasurement.entity;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 
 // One saved operation: the two inputs, what was done, and the answer or the error.
 // The values are set only by the constructors. There are no setters, so a saved record cannot change.
@@ -21,6 +23,7 @@ public class QuantityMeasurementEntity implements Serializable {
     private String resultString;
     private boolean error;
     private String errorMessage;
+    private LocalDateTime createdAt;
 
     // for operations whose answer is a quantity: convert, add and subtract
     public QuantityMeasurementEntity(
@@ -51,8 +54,33 @@ public class QuantityMeasurementEntity implements Serializable {
         this.errorMessage = errorMessage;
     }
 
+    // for a record read back from the database, where every value is already known
+    public QuantityMeasurementEntity(
+            Double thisValue, String thisUnit, String thisMeasurementType,
+            Double thatValue, String thatUnit, String thatMeasurementType,
+            String operation,
+            Double resultValue, String resultUnit, String resultMeasurementType, String resultString,
+            boolean error, String errorMessage, LocalDateTime createdAt) {
+        this.thisValue = thisValue;
+        this.thisUnit = thisUnit;
+        this.thisMeasurementType = thisMeasurementType;
+        this.thatValue = thatValue;
+        this.thatUnit = thatUnit;
+        this.thatMeasurementType = thatMeasurementType;
+        this.operation = operation;
+        this.resultValue = resultValue;
+        this.resultUnit = resultUnit;
+        this.resultMeasurementType = resultMeasurementType;
+        this.resultString = resultString;
+        this.error = error;
+        this.errorMessage = errorMessage;
+        this.createdAt = createdAt;
+    }
+
     private QuantityMeasurementEntity(QuantityDTO first, QuantityDTO second, String operation) {
         this.operation = operation;
+        // databases keep six decimal places of a second
+        this.createdAt = LocalDateTime.now().truncatedTo(ChronoUnit.MICROS);
         if (first != null) {
             this.thisValue = first.getValue();
             this.thisUnit = first.getUnit();
@@ -115,6 +143,10 @@ public class QuantityMeasurementEntity implements Serializable {
 
     public String getErrorMessage() {
         return errorMessage;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
 
     @Override

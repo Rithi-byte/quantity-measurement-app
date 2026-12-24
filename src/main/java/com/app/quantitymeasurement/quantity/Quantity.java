@@ -1,5 +1,6 @@
-package com.bridgelabz;
+package com.app.quantitymeasurement.quantity;
 
+import com.app.quantitymeasurement.unit.IMeasurable;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.function.DoubleBinaryOperator;

@@ -1,14 +1,14 @@
-package com.bridgelabz;
+package com.app.quantitymeasurement.unit;
 
-// Each unit stores how many kilograms it is equal to, and does its own converting. Kilogram is the base unit.
-public enum WeightUnit implements IMeasurable {
-    KILOGRAM(1.0),
-    GRAM(0.001),
-    POUND(0.453592);
+// Each unit stores how many litres it is equal to, and does its own converting. Litre is the base unit.
+public enum VolumeUnit implements IMeasurable {
+    LITRE(1.0),
+    MILLILITRE(0.001),
+    GALLON(3.78541);
 
     private final double conversionFactor;
 
-    WeightUnit(double conversionFactor) {
+    VolumeUnit(double conversionFactor) {
         this.conversionFactor = conversionFactor;
     }
 
@@ -17,13 +17,13 @@ public enum WeightUnit implements IMeasurable {
         return conversionFactor;
     }
 
-    // this unit -> kilograms
+    // this unit -> litres
     @Override
     public double convertToBaseUnit(double value) {
         return value * conversionFactor;
     }
 
-    // kilograms -> this unit
+    // litres -> this unit
     @Override
     public double convertFromBaseUnit(double baseValue) {
         return baseValue / conversionFactor;

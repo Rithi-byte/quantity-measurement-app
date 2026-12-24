@@ -1,5 +1,7 @@
-package com.bridgelabz;
+package com.app.quantitymeasurement.repository;
 
+import com.app.quantitymeasurement.entity.QuantityMeasurementEntity;
+import com.app.quantitymeasurement.exception.QuantityMeasurementException;
 import java.io.EOFException;
 import java.io.File;
 import java.io.FileInputStream;
@@ -7,11 +9,16 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 // Keeps the history in a list, and in a file so it is still there after a restart.
 public class QuantityMeasurementCacheRepository implements IQuantityMeasurementRepository {
+
+    private static final Logger logger = LoggerFactory.getLogger(QuantityMeasurementCacheRepository.class);
 
     // another file can be chosen with -Dquantity.repository.file=...
     private static final String FILE_PROPERTY = "quantity.repository.file";
@@ -26,6 +33,7 @@ public class QuantityMeasurementCacheRepository implements IQuantityMeasurementR
     QuantityMeasurementCacheRepository(File file) {
         this.file = file;
         loadFromDisk();
+        logger.info("Cache repository ready with {} measurements from {}", cache.size(), file);
     }
 
     public static synchronized QuantityMeasurementCacheRepository getInstance() {
@@ -49,6 +57,36 @@ public class QuantityMeasurementCacheRepository implements IQuantityMeasurementR
     @Override
     public synchronized List<QuantityMeasurementEntity> getAllMeasurements() {
         return new ArrayList<>(cache);
+    }
+
+    @Override
+    public List<QuantityMeasurementEntity> getMeasurementsByOperation(String operation) {
+        return getAllMeasurements().stream()
+                .filter(entity -> entity.getOperation().equals(operation))
+                .toList();
+    }
+
+    @Override
+    public List<QuantityMeasurementEntity> getMeasurementsByType(String measurementType) {
+        return getAllMeasurements().stream()
+                .filter(entity -> measurementType.equals(entity.getThisMeasurementType()))
+                .toList();
+    }
+
+    @Override
+    public synchronized int getTotalCount() {
+        return cache.size();
+    }
+
+    // empties the file as well as the list
+    @Override
+    public synchronized void deleteAll() {
+        try {
+            Files.deleteIfExists(file.toPath());
+        } catch (IOException e) {
+            throw new QuantityMeasurementException("Could not delete " + file, e);
+        }
+        cache.clear();
     }
 
     private void saveToDisk(QuantityMeasurementEntity entity) {

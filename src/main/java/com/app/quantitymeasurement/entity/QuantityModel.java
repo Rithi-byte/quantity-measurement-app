@@ -1,4 +1,6 @@
-package com.bridgelabz;
+package com.app.quantitymeasurement.entity;
+
+import com.app.quantitymeasurement.unit.IMeasurable;
 
 // A value with its real unit. Only the service layer uses it.
 public class QuantityModel<U extends IMeasurable> {

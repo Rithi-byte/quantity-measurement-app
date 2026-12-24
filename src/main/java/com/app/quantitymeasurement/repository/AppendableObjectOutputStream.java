@@ -1,4 +1,4 @@
-package com.bridgelabz;
+package com.app.quantitymeasurement.repository;
 
 import java.io.IOException;
 import java.io.ObjectOutputStream;

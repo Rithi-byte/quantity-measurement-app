@@ -1,7 +1,14 @@
-package com.bridgelabz;
+package com.app.quantitymeasurement.controller;
 
-// Takes requests, passes them to the service and prints the answers. No calculation happens here.
+import com.app.quantitymeasurement.entity.QuantityDTO;
+import com.app.quantitymeasurement.service.IQuantityMeasurementService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+// Takes requests, passes them to the service and logs the answers. No calculation happens here.
 public class QuantityMeasurementController {
+
+    private static final Logger logger = LoggerFactory.getLogger(QuantityMeasurementController.class);
 
     private final IQuantityMeasurementService service;
 
@@ -10,47 +17,47 @@ public class QuantityMeasurementController {
     }
 
     public boolean performComparison(QuantityDTO first, QuantityDTO second) {
-        System.out.println("Input: " + first + " and " + second);
+        logger.info("Input: {} and {}", first, second);
         boolean equal = service.compare(first, second);
-        System.out.println("Output: Equal (" + equal + ")");
+        logger.info("Output: Equal ({})", equal);
         return equal;
     }
 
     // the target only says which unit is wanted, its value is not used
     public QuantityDTO performConversion(QuantityDTO quantity, QuantityDTO target) {
-        System.out.println("Input: convert(" + quantity + ", " + target.getUnit() + ")");
+        logger.info("Input: convert({}, {})", quantity, target.getUnit());
         return show(service.convert(quantity, target));
     }
 
     public QuantityDTO performAddition(QuantityDTO first, QuantityDTO second) {
-        System.out.println("Input: add(" + first + ", " + second + ")");
+        logger.info("Input: add({}, {})", first, second);
         return show(service.add(first, second));
     }
 
     public QuantityDTO performAddition(QuantityDTO first, QuantityDTO second, String targetUnit) {
-        System.out.println("Input: add(" + first + ", " + second + ", " + targetUnit + ")");
+        logger.info("Input: add({}, {}, {})", first, second, targetUnit);
         return show(service.add(first, second, targetUnit));
     }
 
     public QuantityDTO performSubtraction(QuantityDTO first, QuantityDTO second) {
-        System.out.println("Input: subtract(" + first + ", " + second + ")");
+        logger.info("Input: subtract({}, {})", first, second);
         return show(service.subtract(first, second));
     }
 
     public QuantityDTO performSubtraction(QuantityDTO first, QuantityDTO second, String targetUnit) {
-        System.out.println("Input: subtract(" + first + ", " + second + ", " + targetUnit + ")");
+        logger.info("Input: subtract({}, {}, {})", first, second, targetUnit);
         return show(service.subtract(first, second, targetUnit));
     }
 
     public double performDivision(QuantityDTO first, QuantityDTO second) {
-        System.out.println("Input: divide(" + first + ", " + second + ")");
+        logger.info("Input: divide({}, {})", first, second);
         double ratio = service.divide(first, second);
-        System.out.println("Output: " + ratio);
+        logger.info("Output: {}", ratio);
         return ratio;
     }
 
     private static QuantityDTO show(QuantityDTO result) {
-        System.out.println("Output: " + result);
+        logger.info("Output: {}", result);
         return result;
     }
 }

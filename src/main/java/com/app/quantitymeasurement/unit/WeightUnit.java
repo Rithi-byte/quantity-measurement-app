@@ -1,15 +1,14 @@
-package com.bridgelabz;
+package com.app.quantitymeasurement.unit;
 
-// Each unit stores how many feet it is equal to, and does its own converting. Feet is the base unit.
-public enum LengthUnit implements IMeasurable {
-    FEET(1.0),
-    INCHES(1.0 / 12.0),
-    YARDS(3.0),
-    CENTIMETERS(1.0 / 30.48);
+// Each unit stores how many kilograms it is equal to, and does its own converting. Kilogram is the base unit.
+public enum WeightUnit implements IMeasurable {
+    KILOGRAM(1.0),
+    GRAM(0.001),
+    POUND(0.453592);
 
     private final double conversionFactor;
 
-    LengthUnit(double conversionFactor) {
+    WeightUnit(double conversionFactor) {
         this.conversionFactor = conversionFactor;
     }
 
@@ -18,13 +17,13 @@ public enum LengthUnit implements IMeasurable {
         return conversionFactor;
     }
 
-    // this unit -> feet
+    // this unit -> kilograms
     @Override
     public double convertToBaseUnit(double value) {
         return value * conversionFactor;
     }
 
-    // feet -> this unit
+    // kilograms -> this unit
     @Override
     public double convertFromBaseUnit(double baseValue) {
         return baseValue / conversionFactor;
