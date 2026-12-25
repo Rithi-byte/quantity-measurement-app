@@ -11,6 +11,9 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -31,6 +34,34 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(QuantityMeasurementException.class)
     public ResponseEntity<ErrorBody> handleMeasurement(QuantityMeasurementException e, HttpServletRequest request) {
         return answer(HttpStatus.BAD_REQUEST, MEASUREMENT_ERROR, e.getMessage(), request);
+    }
+
+    @ExceptionHandler(AccountException.class)
+    public ResponseEntity<ErrorBody> handleAccount(AccountException e, HttpServletRequest request) {
+        return answer(e.getStatus(), "Account Error", e.getMessage(), request);
+    }
+
+    // a wrong password, sent here by SecurityConfig
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<ErrorBody> handleWrongPassword(BadCredentialsException e, HttpServletRequest request) {
+        return answer(HttpStatus.UNAUTHORIZED, "Unauthorized", e.getMessage(), request);
+    }
+
+    @ExceptionHandler(TooManyAttemptsException.class)
+    public ResponseEntity<ErrorBody> handleTooMany(TooManyAttemptsException e, HttpServletRequest request) {
+        return answer(HttpStatus.TOO_MANY_REQUESTS, "Too Many Requests", e.getMessage(), request);
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ErrorBody> handleNoLogin(AuthenticationException e, HttpServletRequest request) {
+        return answer(HttpStatus.UNAUTHORIZED, "Unauthorized", "Log in first", request);
+    }
+
+    // most often a missing or old CSRF token
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorBody> handleDenied(AccessDeniedException e, HttpServletRequest request) {
+        return answer(HttpStatus.FORBIDDEN, "Forbidden", "This request is not allowed. Reload the page and try again.",
+                request);
     }
 
     // the request body did not pass the checks in the DTO classes

@@ -15,7 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-// The business logic. Every operation is saved, including the ones that fail.
+// The business logic. Every operation is saved, including the ones that fail. People see only their own history.
 // There is no @Transactional, because it would undo the saved error when the exception is thrown.
 @Service
 public class QuantityMeasurementServiceImpl implements IQuantityMeasurementService {
@@ -23,9 +23,11 @@ public class QuantityMeasurementServiceImpl implements IQuantityMeasurementServi
     private static final Logger logger = LoggerFactory.getLogger(QuantityMeasurementServiceImpl.class);
 
     private final QuantityMeasurementRepository repository;
+    private final CurrentUser currentUser;
 
-    public QuantityMeasurementServiceImpl(QuantityMeasurementRepository repository) {
+    public QuantityMeasurementServiceImpl(QuantityMeasurementRepository repository, CurrentUser currentUser) {
         this.repository = repository;
+        this.currentUser = currentUser;
     }
 
     @Override
@@ -80,22 +82,24 @@ public class QuantityMeasurementServiceImpl implements IQuantityMeasurementServi
 
     @Override
     public List<QuantityMeasurementDTO> getHistoryByOperation(OperationType operation) {
-        return QuantityMeasurementDTO.fromEntityList(repository.findByOperation(operation.name()));
+        return QuantityMeasurementDTO.fromEntityList(
+                repository.findByCreatedByAndOperation(currentUser.email(), operation.name()));
     }
 
     @Override
     public List<QuantityMeasurementDTO> getHistoryByMeasurementType(String measurementType) {
-        return QuantityMeasurementDTO.fromEntityList(repository.findByThisMeasurementType(measurementType));
+        return QuantityMeasurementDTO.fromEntityList(
+                repository.findByCreatedByAndThisMeasurementType(currentUser.email(), measurementType));
     }
 
     @Override
     public List<QuantityMeasurementDTO> getErrorHistory() {
-        return QuantityMeasurementDTO.fromEntityList(repository.findByIsErrorTrue());
+        return QuantityMeasurementDTO.fromEntityList(repository.findByCreatedByAndIsErrorTrue(currentUser.email()));
     }
 
     @Override
     public long getOperationCount(OperationType operation) {
-        return repository.countByOperationAndIsErrorFalse(operation.name());
+        return repository.countByCreatedByAndOperationAndIsErrorFalse(currentUser.email(), operation.name());
     }
 
     // fills in the inputs, lets the calculation fill in the answer, and saves the record
@@ -121,10 +125,11 @@ public class QuantityMeasurementServiceImpl implements IQuantityMeasurementServi
         repository.save(record);
     }
 
-    private static QuantityMeasurementEntity newRecord(
+    private QuantityMeasurementEntity newRecord(
             OperationType operation, QuantityDTO first, QuantityDTO second) {
         QuantityMeasurementEntity record = new QuantityMeasurementEntity();
         record.setOperation(operation.name());
+        record.setCreatedBy(currentUser.email());
         record.setThisValue(first.getValue());
         record.setThisUnit(first.getUnit());
         record.setThisMeasurementType(first.getMeasurementType());

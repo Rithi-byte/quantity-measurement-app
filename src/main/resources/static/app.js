@@ -46,7 +46,6 @@ const OPERATIONS = {
     divide: {label: 'Divide', sign: '÷', arithmetic: true}
 };
 
-const byId = id => document.getElementById(id);
 let type = 'LengthUnit';
 let operation = 'compare';
 
@@ -95,17 +94,29 @@ function showResult(working, answer, failed) {
 // ---- talking to the server
 
 async function request(path, options) {
-    let response;
     try {
-        response = await fetch(API + path, options);
+        return await send(path, options);
     } catch (e) {
-        throw new Error('The server is not answering. Check that the application is running.');
+        if (e.status === 401) {
+            location.replace('login.html?message=expired');
+        }
+        throw e;
     }
-    const body = await response.json();
-    if (!response.ok) {
-        throw new Error(body.message);
+}
+
+async function showUser() {
+    const user = await request('/api/v1/auth/me');
+    byId('userName').textContent = user.name;
+    byId('userName').title = user.email;
+}
+
+async function logOut() {
+    try {
+        await request('/logout', {method: 'POST'});
+        location.replace('login.html?message=loggedOut');
+    } catch (e) {
+        showResult('', e.message, true);
     }
-    return body;
 }
 
 async function calculate(event) {
@@ -126,7 +137,7 @@ async function calculate(event) {
 
     byId('submit').disabled = true;
     try {
-        const record = await request('/' + operation + target, {
+        const record = await request(API + '/' + operation + target, {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify(input)
@@ -147,7 +158,7 @@ async function loadHistory() {
     let records = [];
     let note = '';
     try {
-        records = await request('/history/' + byId('filter').value);
+        records = await request(API + '/history/' + byId('filter').value);
         if (records.length === 0) {
             note = 'Nothing here yet.';
         } else if (records.length > HISTORY_LIMIT) {
@@ -235,4 +246,6 @@ addButtons(byId('types'), TYPES, chooseType);
 addButtons(byId('operations'), OPERATIONS, chooseOperation);
 byId('calculator').addEventListener('submit', calculate);
 byId('filter').addEventListener('change', loadHistory);
+byId('logout').addEventListener('click', logOut);
 chooseType(type);
+showUser().catch(() => {});

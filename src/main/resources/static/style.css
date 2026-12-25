@@ -248,6 +248,96 @@ li.failed strong {
     font-weight: 400;
 }
 
+.user {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.user span {
+    overflow: hidden;
+    max-width: 220px;
+    color: var(--soft);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* the login and register pages */
+.account-page {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+}
+
+.account {
+    display: block;
+    width: min(100%, 420px);
+    border-radius: 6px;
+    background: var(--sheet);
+    overflow: hidden;
+}
+
+.brand {
+    margin: 0;
+    padding: 20px 24px;
+    font-weight: 600;
+}
+
+.account label {
+    display: block;
+    margin: 16px 0 4px;
+}
+
+.account input {
+    height: 44px;
+    font-size: 1rem;
+}
+
+.hint {
+    margin: 4px 0 0;
+    color: var(--soft);
+    font-size: 0.9rem;
+}
+
+.message {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border-radius: 4px;
+    background: var(--page);
+}
+
+.message.failed {
+    background: #f8e6e2;
+    color: var(--error);
+}
+
+.account #submit, .google {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    margin: 24px 0 0;
+}
+
+.google {
+    margin-top: 12px;
+    border: 1px solid #83928f;
+    border-radius: 4px;
+    color: inherit;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.google:hover {
+    background: var(--page);
+}
+
+.note a {
+    color: var(--action);
+}
+
 @media (max-width: 860px) {
     main {
         grid-template-columns: minmax(0, 1fr);
@@ -259,7 +349,7 @@ li.failed strong {
         padding: 16px;
     }
 
-    form, .history {
+    form, .history, .brand {
         padding: 16px;
     }
 

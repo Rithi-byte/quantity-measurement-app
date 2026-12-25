@@ -19,7 +19,8 @@ import lombok.NoArgsConstructor;
 @Table(name = "quantity_measurement_entity", indexes = {
     @Index(name = "idx_operation", columnList = "operation"),
     @Index(name = "idx_measurement_type", columnList = "this_measurement_type"),
-    @Index(name = "idx_created_at", columnList = "created_at")
+    @Index(name = "idx_created_at", columnList = "created_at"),
+    @Index(name = "idx_created_by", columnList = "created_by")
 })
 @Data
 @NoArgsConstructor
@@ -77,6 +78,10 @@ public class QuantityMeasurementEntity {
 
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
+
+    // the email address of the person who did this
+    @Column(name = "created_by", length = 254, updatable = false)
+    private String createdBy;
 
     // JPA calls these just before saving
     @PrePersist

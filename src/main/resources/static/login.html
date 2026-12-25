@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Log in - Quantity Measurement</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect y='4' width='16' height='8' fill='%23f2c230'/%3E%3Cpath d='M3 4v4M6 4v3M9 4v4M12 4v3' stroke='%231d2b2a'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="account-page">
+<main class="account">
+    <p class="brand">Quantity Measurement</p>
+    <div class="ruler" aria-hidden="true"></div>
+    <form id="login" novalidate>
+        <h1>Log in</h1>
+        <p id="message" class="message" role="status" hidden></p>
+        <label for="email">Email address</label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <button id="submit" type="submit">Log in</button>
+        <a id="google" class="google" href="/oauth2/authorization/google" hidden>Continue with Google</a>
+        <p class="note">New here? <a href="register.html">Create an account</a></p>
+    </form>
+</main>
+
+<script src="common.js"></script>
+<script src="auth.js"></script>
+</body>
+</html>

@@ -12,16 +12,16 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface QuantityMeasurementRepository extends JpaRepository<QuantityMeasurementEntity, Long> {
 
-    List<QuantityMeasurementEntity> findByOperation(String operation);
+    List<QuantityMeasurementEntity> findByCreatedByAndOperation(String createdBy, String operation);
 
-    List<QuantityMeasurementEntity> findByThisMeasurementType(String measurementType);
+    List<QuantityMeasurementEntity> findByCreatedByAndThisMeasurementType(String createdBy, String measurementType);
 
     List<QuantityMeasurementEntity> findByCreatedAtAfter(LocalDateTime date);
 
     @Query("SELECT e FROM QuantityMeasurementEntity e WHERE e.operation = :operation AND e.isError = false")
     List<QuantityMeasurementEntity> findSuccessfulByOperation(@Param("operation") String operation);
 
-    long countByOperationAndIsErrorFalse(String operation);
+    long countByCreatedByAndOperationAndIsErrorFalse(String createdBy, String operation);
 
-    List<QuantityMeasurementEntity> findByIsErrorTrue();
+    List<QuantityMeasurementEntity> findByCreatedByAndIsErrorTrue(String createdBy);
 }
