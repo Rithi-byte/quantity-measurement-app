@@ -6,18 +6,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.app.quantitymeasurement.model.QuantityMeasurementEntity;
 import com.app.quantitymeasurement.repository.QuantityMeasurementRepository;
+import com.app.quantitymeasurement.repository.UserAccountRepository;
 import com.app.quantitymeasurement.unit.IMeasurable;
 import com.app.quantitymeasurement.unit.LengthUnit;
 import com.app.quantitymeasurement.unit.TemperatureUnit;
 import com.app.quantitymeasurement.unit.VolumeUnit;
 import com.app.quantitymeasurement.unit.WeightUnit;
 import com.jayway.jsonpath.JsonPath;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
-import java.net.http.HttpResponse.BodyHandlers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,13 +23,14 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.transaction.support.TransactionTemplate;
 
 // Starts the whole application on a free port and sends real requests to it.
-@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+// The settings are the same as in LoginTests, so both can use one running application.
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT,
+        properties = {"GOOGLE_CLIENT_ID=test-id", "GOOGLE_CLIENT_SECRET=test-secret"})
 class QuantityMeasurementApplicationTests {
 
     private static final String QUANTITIES = "/api/v1/quantities";
 
-    private final HttpClient client =
-            HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build();
+    private TestBrowser browser;
 
     @LocalServerPort
     private int port;
@@ -42,28 +39,25 @@ class QuantityMeasurementApplicationTests {
     private QuantityMeasurementRepository repository;
 
     @Autowired
+    private UserAccountRepository users;
+
+    @Autowired
     private TransactionTemplate transaction;
 
     @BeforeEach
-    void emptyTheTable() {
+    void startLoggedIn() throws Exception {
         repository.deleteAll();
+        users.deleteAll();
+        browser = TestBrowser.loggedIn(port, "asha@example.com");
     }
 
     private HttpResponse<String> get(String path) throws Exception {
-        HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
-                .header("Accept", "text/html, application/json")
-                .build();
-        return client.send(request, BodyHandlers.ofString());
+        return browser.get(path);
     }
 
     private HttpResponse<String> post(String operation, String first, String second) throws Exception {
         String body = "{\"thisQuantityDTO\": " + first + ", \"thatQuantityDTO\": " + second + "}";
-        HttpRequest request = HttpRequest
-                .newBuilder(URI.create("http://localhost:" + port + QUANTITIES + "/" + operation))
-                .header("Content-Type", "application/json")
-                .POST(BodyPublishers.ofString(body))
-                .build();
-        return client.send(request, BodyHandlers.ofString());
+        return browser.post(QUANTITIES + "/" + operation, "application/json", body);
     }
 
     private static String quantity(double value, String unit, String type) {
@@ -189,7 +183,7 @@ class QuantityMeasurementApplicationTests {
     void testOpenAPIDocumentation() throws Exception {
         HttpResponse<String> response = get("/api-docs");
         assertEquals(200, response.statusCode());
-        assertJson(9, response, "$.paths.length()");
+        assertJson(12, response, "$.paths.length()");
         assertJson("Add two quantities", response, "$.paths['/api/v1/quantities/add'].post.summary");
     }
 

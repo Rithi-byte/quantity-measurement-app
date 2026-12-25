@@ -9,7 +9,7 @@ class QuantityMeasurementDTOTest {
 
     private static QuantityMeasurementEntity record(String operation) {
         return new QuantityMeasurementEntity(null, 1.0, "FEET", "LengthUnit", 12.0, "INCHES", "LengthUnit",
-                operation, "text", 2.0, "YARDS", "LengthUnit", "message", true, null, null);
+                operation, "text", 2.0, "YARDS", "LengthUnit", "message", true, null, null, null);
     }
 
     @Test

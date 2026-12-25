@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -17,20 +18,26 @@ import com.app.quantitymeasurement.model.OperationType;
 import com.app.quantitymeasurement.model.QuantityDTO;
 import com.app.quantitymeasurement.model.QuantityDTO.LengthUnit;
 import com.app.quantitymeasurement.model.QuantityMeasurementDTO;
+import com.app.quantitymeasurement.service.AccountService;
+import com.app.quantitymeasurement.service.GoogleUserService;
 import com.app.quantitymeasurement.service.IQuantityMeasurementService;
+import com.app.quantitymeasurement.service.LoginAttempts;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithAnonymousUser;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 // Starts only the web layer. The service is a mock.
 @WebMvcTest(QuantityMeasurementController.class)
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, LoginAttempts.class})
+@WithMockUser("asha@example.com")
 class QuantityMeasurementControllerTest {
 
     private static final String URL = "/api/v1/quantities";
@@ -49,8 +56,14 @@ class QuantityMeasurementControllerTest {
     @MockitoBean
     private IQuantityMeasurementService service;
 
+    @MockitoBean
+    private AccountService accounts;
+
+    @MockitoBean
+    private GoogleUserService googleUsers;
+
     private ResultActions send(String path, String body) throws Exception {
-        return mockMvc.perform(post(URL + path).contentType(MediaType.APPLICATION_JSON).content(body));
+        return mockMvc.perform(post(URL + path).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body));
     }
 
     private static QuantityMeasurementDTO answer(double value) {
@@ -178,14 +191,32 @@ class QuantityMeasurementControllerTest {
     void testHttpStatusCodes_FromSpring() throws Exception {
         mockMvc.perform(get(URL + "/count")).andExpect(status().isNotFound());
         mockMvc.perform(get(URL + "/add")).andExpect(status().isMethodNotAllowed());
-        mockMvc.perform(post(URL + "/add").contentType(MediaType.TEXT_PLAIN).content(BODY))
+        mockMvc.perform(post(URL + "/add").with(csrf()).contentType(MediaType.TEXT_PLAIN).content(BODY))
                 .andExpect(status().isUnsupportedMediaType());
     }
 
     @Test
     void testContentNegotiation_XmlIsNotOffered() throws Exception {
         when(service.compare(foot, inches)).thenReturn(answer(0.0));
-        mockMvc.perform(post(URL + "/compare").contentType(MediaType.APPLICATION_JSON).content(BODY)
+        mockMvc.perform(post(URL + "/compare").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(BODY)
                 .accept(MediaType.APPLICATION_XML)).andExpect(status().isNotAcceptable());
+    }
+
+    @Test
+    @WithAnonymousUser
+    void testWithoutLogin_IsRefused() throws Exception {
+        send("/add", BODY)
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("Log in first"));
+        mockMvc.perform(get(URL + "/history/errored")).andExpect(status().isUnauthorized());
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void testWithoutCsrfToken_IsRefused() throws Exception {
+        mockMvc.perform(post(URL + "/add").contentType(MediaType.APPLICATION_JSON).content(BODY))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403));
+        verifyNoInteractions(service);
     }
 }

@@ -16,6 +16,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 @DataJpaTest
 class QuantityMeasurementRepositoryTest {
 
+    private static final String USER = "asha@example.com";
+
     @Autowired
     private QuantityMeasurementRepository repository;
 
@@ -30,6 +32,7 @@ class QuantityMeasurementRepositoryTest {
         record.setThatUnit("X");
         record.setThatMeasurementType(type);
         record.setError(error);
+        record.setCreatedBy(USER);
         return repository.saveAndFlush(record);
     }
 
@@ -52,10 +55,10 @@ class QuantityMeasurementRepositoryTest {
         save("ADD", "LengthUnit", false);
         save("ADD", "WeightUnit", true);
         save("COMPARE", "LengthUnit", false);
-        assertEquals(2, repository.findByOperation("ADD").size());
-        assertEquals(2, repository.findByThisMeasurementType("LengthUnit").size());
-        assertEquals(1, repository.countByOperationAndIsErrorFalse("ADD"));
-        assertEquals("WeightUnit", repository.findByIsErrorTrue().get(0).getThisMeasurementType());
+        assertEquals(2, repository.findByCreatedByAndOperation(USER, "ADD").size());
+        assertEquals(2, repository.findByCreatedByAndThisMeasurementType(USER, "LengthUnit").size());
+        assertEquals(1, repository.countByCreatedByAndOperationAndIsErrorFalse(USER, "ADD"));
+        assertEquals("WeightUnit", repository.findByCreatedByAndIsErrorTrue(USER).get(0).getThisMeasurementType());
     }
 
     @Test
@@ -79,5 +82,15 @@ class QuantityMeasurementRepositoryTest {
         List<String> indexes = jdbc.queryForList(
                 "SELECT LOWER(index_name) FROM information_schema.indexes", String.class);
         assertTrue(indexes.containsAll(List.of("idx_operation", "idx_measurement_type", "idx_created_at")));
+    }
+
+    @Test
+    void testHistoryOfOthersIsNotFound() {
+        save("ADD", "LengthUnit", true);
+        String other = "ravi@example.com";
+        assertEquals(0, repository.findByCreatedByAndOperation(other, "ADD").size());
+        assertEquals(0, repository.findByCreatedByAndThisMeasurementType(other, "LengthUnit").size());
+        assertEquals(0, repository.findByCreatedByAndIsErrorTrue(other).size());
+        assertEquals(0, repository.countByCreatedByAndOperationAndIsErrorFalse(other, "ADD"));
     }
 }

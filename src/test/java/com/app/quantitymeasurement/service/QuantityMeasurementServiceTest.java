@@ -31,16 +31,20 @@ import org.mockito.ArgumentCaptor;
 // The repository is a mock, so only the service is tested here.
 class QuantityMeasurementServiceTest {
 
+    private static final String USER = "asha@example.com";
+
     private final QuantityDTO oneFoot = new QuantityDTO(1.0, LengthUnit.FEET);
     private final QuantityDTO twelveInches = new QuantityDTO(12.0, LengthUnit.INCHES);
     private final QuantityDTO oneKilogram = new QuantityDTO(1.0, WeightUnit.KILOGRAM);
     private final QuantityDTO hundredCelsius = new QuantityDTO(100.0, TemperatureUnit.CELSIUS);
 
     private final QuantityMeasurementRepository repository = mock(QuantityMeasurementRepository.class);
-    private final IQuantityMeasurementService service = new QuantityMeasurementServiceImpl(repository);
+    private final CurrentUser currentUser = mock(CurrentUser.class);
+    private final IQuantityMeasurementService service = new QuantityMeasurementServiceImpl(repository, currentUser);
 
     @BeforeEach
     void saveReturnsTheSameRecord() {
+        when(currentUser.email()).thenReturn(USER);
         when(repository.save(any(QuantityMeasurementEntity.class))).thenAnswer(call -> call.getArgument(0));
     }
 
@@ -157,10 +161,10 @@ class QuantityMeasurementServiceTest {
     void testService_History() {
         QuantityMeasurementEntity record = new QuantityMeasurementEntity();
         record.setOperation("ADD");
-        when(repository.findByOperation("ADD")).thenReturn(List.of(record));
-        when(repository.findByThisMeasurementType("LengthUnit")).thenReturn(List.of(record, record));
-        when(repository.findByIsErrorTrue()).thenReturn(List.of());
-        when(repository.countByOperationAndIsErrorFalse("ADD")).thenReturn(7L);
+        when(repository.findByCreatedByAndOperation(USER, "ADD")).thenReturn(List.of(record));
+        when(repository.findByCreatedByAndThisMeasurementType(USER, "LengthUnit")).thenReturn(List.of(record, record));
+        when(repository.findByCreatedByAndIsErrorTrue(USER)).thenReturn(List.of());
+        when(repository.countByCreatedByAndOperationAndIsErrorFalse(USER, "ADD")).thenReturn(7L);
 
         assertEquals("add", service.getHistoryByOperation(OperationType.ADD).get(0).getOperation());
         assertEquals(2, service.getHistoryByMeasurementType("LengthUnit").size());
@@ -179,5 +183,11 @@ class QuantityMeasurementServiceTest {
                 assertEquals(unit.getUnitName(), found.getUnitName());
             }
         }
+    }
+
+    @Test
+    void testService_SavesWhoDidIt() {
+        service.compare(oneFoot, twelveInches);
+        assertEquals(USER, lastSaved().getCreatedBy());
     }
 }
